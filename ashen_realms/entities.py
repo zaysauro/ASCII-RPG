@@ -33,6 +33,7 @@ class Player:
     resources: dict = field(default_factory=lambda: {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0})
     gathered_nodes: list = field(default_factory=list)
     world_tick: int = 0
+    world_events_seen: list = field(default_factory=list)
 
     def to_dict(self):
         return asdict(self)
@@ -48,7 +49,7 @@ class Player:
             "skill_points": 0, "learned_skills": ["power_strike"],
             "world_seed": 0, "explored_tiles": {},
             "resources": {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0},
-            "gathered_nodes": [], "world_tick": 0,
+            "gathered_nodes": [], "world_tick": 0, "world_events_seen": [],
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
@@ -62,6 +63,8 @@ class Player:
             values["resources"] = {key: max(0, int(values["resources"].get(key, 0))) for key in ("wood", "ore", "herbs", "crystal")}
         if not isinstance(values["gathered_nodes"], list):
             values["gathered_nodes"] = []
+        if not isinstance(values["world_events_seen"], list):
+            values["world_events_seen"] = []
         try:
             values["world_tick"] = max(0, int(values.get("world_tick", 0)))
         except (TypeError, ValueError):
