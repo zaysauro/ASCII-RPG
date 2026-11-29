@@ -27,7 +27,7 @@ RECIPES = {
     "crystal_tonic": {
         "name": "Crystal tonic",
         "cost": {"herbs": 2, "crystal": 1},
-        "kind": "consumable", "healing": 25,
+        "kind": "consumable", "healing": 15,
     },
 }
 
