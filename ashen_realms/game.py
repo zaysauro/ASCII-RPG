@@ -64,7 +64,7 @@ class Game:
         print("=" * 55)
         print(f" {p.name:<17} LVL {p.level:<3} GOLD {p.gold:<6} XP {p.xp}/{p.level*20}")
         print(f" {p.class_name.upper():<8} HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]")
-        print(f" ATK {p.attack}  DEF {p.defense}  SKILL POINTS {p.skill_points}")
+        print(f" ATK {p.attack}  DEF {p.defense}  SKILL POINTS {p.skill_points}  SEED {p.world_seed}")
         print("-" * 55)
 
     def render(self):
@@ -400,7 +400,7 @@ class Game:
         print(f"{p.name} — Level {p.level} — {REGION_NAMES[p.region]}")
         print(f"HP {p.hp}/{p.max_hp} | MP {p.mp}/{p.max_mp}")
         print(f"Attack {p.attack} | Defense {p.defense}")
-        print(f"XP {p.xp}/{p.level*20} | Gold {p.gold}")
+        print(f"XP {p.xp}/{p.level*20} | Gold {p.gold} | World seed {p.world_seed}")
         input("\nPress Enter...")
 
     def quest(self):
