@@ -8,6 +8,7 @@ from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
 from ashen_realms.environment import world_time, weather_for
+from ashen_realms.events import event_for, resolve_event
 
 
 class CoreTests(unittest.TestCase):
@@ -204,6 +205,27 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(restored.world_tick, 275)
         legacy = Player.from_dict({"name": "Before the clock"})
         self.assertEqual(legacy.world_tick, 0)
+
+    def test_wilderness_events_are_deterministic_per_time_window(self):
+        first = event_for(991, 24, "ashenwood")
+        second = event_for(991, 35, "ashenwood")
+        self.assertEqual(first, second)
+        self.assertEqual(first["id"], second["id"])
+
+    def test_wilderness_event_rewards_are_applied(self):
+        player = Player(hp=10, mp=2, gold=0, resources={"wood": 0, "ore": 0, "herbs": 0, "crystal": 0})
+        message = resolve_event(player, {"message": "A cache waits.", "gold": (4, 8), "resource": ("herbs", 1, 3)})
+        self.assertEqual(player.gold, 6)
+        self.assertEqual(player.resources["herbs"], 2)
+        self.assertIn("Rewards:", message)
+
+    def test_world_events_seen_survive_save_and_legacy_migration(self):
+        player = Player(world_events_seen=["ashenwood:2:supply_cache"])
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.world_events_seen, player.world_events_seen)
+        legacy = Player.from_dict({"name": "Old save"})
+        self.assertEqual(legacy.world_events_seen, [])
+
 
 if __name__ == "__main__":
     unittest.main()
