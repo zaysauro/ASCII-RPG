@@ -4,7 +4,8 @@ import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
 from .world import build_world, draw_world, can_walk, REGION_NAMES
-from .combat import random_enemy, player_damage, enemy_damage
+from .combat import random_enemy, player_damage, enemy_damage, enemy_turn
+from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
 
 HELP = """
@@ -19,6 +20,7 @@ class Game:
         self.player = Player()
         self.worlds = {"ashenwood": build_world("ashenwood"), "blackfen": build_world("blackfen")}
         self.running = True
+        self.loaded_save = False
         self.messages = [
             "The old kingdom is ash. Something still moves beneath it.",
             "The keeper of Cinderwatch speaks of a relic in the eastern catacombs.",
@@ -37,6 +39,7 @@ class Game:
                     with open(SAVE_PATH, encoding="utf-8") as f:
                         data = json.load(f)
                     self.player = Player.from_dict(data["player"])
+                    self.loaded_save = True
                     if self.player.region not in self.worlds:
                         self.player.region = "ashenwood"
                     self.say("Your journey continues.")
@@ -55,7 +58,8 @@ class Game:
         print(f" {REGION_NAMES[p.region]:^51}")
         print("=" * 55)
         print(f" {p.name:<17} LVL {p.level:<3} GOLD {p.gold:<6} XP {p.xp}/{p.level*20}")
-        print(f" HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]  ATK {p.attack}  DEF {p.defense}")
+        print(f" {p.class_name.upper():<8} HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]")
+        print(f" ATK {p.attack}  DEF {p.defense}  SKILL POINTS {p.skill_points}")
         print("-" * 55)
 
     def render(self):
@@ -256,9 +260,12 @@ class Game:
                 self.say("You cannot flee from this encounter.")
                 continue
             if enemy.hp > 0:
-                damage = enemy_damage(self.player, enemy)
+                self.tick_enemy_effects(enemy)
+                if enemy.hp <= 0:
+                    break
+                damage, message = enemy_turn(self.player, enemy)
                 self.player.hp -= damage
-                self.say(f"{enemy.name} hits you for {damage}.")
+                self.say(message)
         if self.player.hp <= 0:
             self.player.hp = max(1, self.player.max_hp // 2)
             self.player.gold = max(0, self.player.gold - 5)
@@ -404,7 +411,8 @@ class Game:
         name = input("What is your name, wanderer? ").strip()
         if name:
             self.player.name = name[:18]
-        self.choose_class()
+        if not self.loaded_save:
+            self.choose_class()
         while self.running:
             self.render()
             command = input("> ").strip().lower()
