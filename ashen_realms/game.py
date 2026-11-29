@@ -178,6 +178,9 @@ class Game:
 
     def crafting_menu(self):
         p = self.player
+        if self.worlds[p.region][p.y][p.x] != "V":
+            self.say("Crafting requires the Cinderwatch workbench (stand on V).")
+            return
         print("\nCRAFTING BENCH")
         print("Materials: " + " | ".join(f"{key}: {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
         recipe_keys = list(RECIPES)
