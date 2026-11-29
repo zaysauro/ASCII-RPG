@@ -176,9 +176,14 @@ class Game:
         elif not p.herbs_quest_taken:
             print("\nHERBALIST: Three drowned sentinels have been stalking my gathering paths.")
             print("Slay three creatures in the Blackfen and I will pay you.")
-            input("Accept the hunt? [y/N] ")
-            p.herbs_quest_taken = True
-            self.say("Side quest accepted: A Quieter Fen (defeat 3 Blackfen enemies).")
+            answer = input("Accept the hunt? [y/N] ").strip().lower()
+            if answer == "y":
+                p.herbs_quest_taken = True
+                p.blackfen_kills = 0
+                self.say("Side quest accepted: A Quieter Fen (defeat 3 Blackfen enemies).")
+            else:
+                self.say("The herbalist nods and returns to the marsh.")
+
         elif p.blackfen_kills >= 3:
             print("\nHERBALIST: You did it. The paths may be safe again.")
             input("Claim 50 gold and 40 XP. Press Enter...")
