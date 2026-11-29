@@ -16,7 +16,8 @@ python3 main.py
 - `W/A/S/D`: move
 - `I`: inventory and equip gear
 - `K`: skill tree and skill learning
-- `G`: gather a resource node beneath the player\n- `Z`: build a wilderness camp (costs 2 wood) and recover HP/MP
+- `G`: gather a resource node beneath the player
+- `Z`: build a wilderness camp (costs 2 wood) and recover HP/MP
 - `B`: open the crafting menu
 - `SAVE`: save game
 - `C`: character sheet
@@ -40,7 +41,13 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
-## Features in v0.8.0 (in progress)\n- Wilderness camping on open ground, with a two-wood campfire cost\n- Rest advances the world clock by one hour and restores up to 12 HP and 4 MP\n- Campfires can attract hostile encounters; severe weather increases the risk\n- Resting is unavailable when fully recovered or without enough wood\n\n## Features in v0.7.0 (in progress)
+## Features in v0.8.0 (in progress)
+- Wilderness camping on open ground, with a two-wood campfire cost
+- Rest advances the world clock by one hour and restores up to 12 HP and 4 MP
+- Campfires can attract hostile encounters; severe weather increases the risk
+- Resting is unavailable when fully recovered or without enough wood
+
+## Features in v0.7.0 (in progress)
 - Persistent in-game clock: one hour passes every six successful movement/gather actions
 - Day, morning, dusk and night periods, with the current day and time shown in the HUD
 - Deterministic regional weather forecasts: clear skies, fog, rain and thunderstorms
@@ -119,4 +126,6 @@ python3 -m unittest discover -s tests -v
 - [x] 0.4: classes, skill trees, status effects and enemy archetypes
 - [x] 0.5: seeded world generation and persistent fog of war
 - [x] 0.6: gathering, resource persistence and crafting recipes
-- [x] 0.7: regional environment, weather and persistent wilderness events\n- [ ] 0.8: camping, NPC schedules, traveling merchants and reputation
+- [x] 0.7: regional environment, weather and persistent wilderness events
+- [x] 0.8: wilderness camping and traveling merchant prototype
+- [ ] 0.9: NPC schedules, factions, reputation and procedural dungeons
