@@ -16,10 +16,10 @@ python3 main.py
 - `W/A/S/D`: move
 - `I`: inventory and equip gear
 - `K`: skill tree and skill learning
+- `SAVE`: save game
 - `C`: character sheet
 - `Q`: quest log
 - `H`: help
-- `SAVE`: save game
 - `X`: exit
 
 ## World legend
@@ -32,6 +32,13 @@ python3 main.py
 ![Ashenwood overworld](docs/screenshots/ashenwood.svg)
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
+
+## Features in v0.5.0
+- Seeded regional maps: the same save always rebuilds the same world
+- Fog of war with a five-tile discovery radius
+- Explored terrain remains visible as a dimmed lowercase memory after leaving the area
+- Exploration state persists independently for Ashenwood and the Blackfen
+- Legacy saves automatically receive a world seed and an empty exploration journal
 
 ## Features in v0.4.0
 - Four playable classes: Warrior, Ranger, Mage and Rogue
@@ -81,5 +88,5 @@ python3 -m unittest discover -s tests -v
 - [x] 0.2: second region, equipment drops, shop, NPCs, side quest
 - [x] 0.3: multi-room dungeon and boss encounter
 - [x] 0.4: classes, skill trees, status effects and enemy archetypes
-- [ ] 0.5: crafting, world events, richer saves, settings, expanded content
-- [ ] 0.5: world events, richer saves, settings, expanded content
+- [x] 0.5: seeded world generation and persistent fog of war
+- [ ] 0.6: crafting, gathering, dynamic world events, settings and expanded content
