@@ -7,10 +7,12 @@ from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_damage, enemy_turn
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
+from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
-K        Skills     Q  Quest       C  Character
+G        Gather     B  Craft       K  Skills
+Q        Quest      C  Character
 H        Help       SAVE  Save game
 X        Quit
 """
@@ -31,6 +33,15 @@ class Game:
             "ashenwood": build_world("ashenwood", seed=self.player.world_seed),
             "blackfen": build_world("blackfen", seed=self.player.world_seed),
         }
+        for node_key in self.player.gathered_nodes:
+            try:
+                region, x, y = node_key.split(":")
+                x, y = int(x), int(y)
+                if region in self.worlds and 0 <= y < len(self.worlds[region]) and 0 <= x < len(self.worlds[region][0]):
+                    if self.worlds[region][y][x] in RESOURCE_TILES:
+                        self.worlds[region][y][x] = "."
+            except (ValueError, TypeError):
+                continue
 
     def say(self, message):
         self.messages.append(message)
@@ -76,14 +87,15 @@ class Game:
         print(draw_world(self.worlds[self.player.region], self.player, known, radius=5))
         print("-" * 55)
         print(" @ You V Village C Catacombs S Shrine >/< Region gate")
-        print(" R Ranger  H Herbalist  T Trees  M Marsh  # Wall")
+        print(" R Ranger  H Herbalist  w Wood  o Ore  h Herbs  c Crystal")
+        print(" T Trees  M Marsh  # Wall")
         print(" Blank = undiscovered  lowercase letters = remembered landmarks")
         print("-" * 55)
         for msg in self.messages[-4:]:
             print(" " + msg)
         print("-" * 55)
-        print(" [WASD] Move [I] Inventory [K] Skills [Q] Quest [H] Help")
-        print(" [C] Character [SAVE] Save [X] Exit")
+        print(" [WASD] Move [G] Gather [B] Craft [I] Inventory [K] Skills")
+        print(" [Q] Quest [C] Character [H] Help [SAVE] Save [X] Exit")
 
     def move(self, dx, dy):
         nx, ny = self.player.x + dx, self.player.y + dy
@@ -107,6 +119,9 @@ class Game:
             self.ranger()
         elif tile == "H":
             self.herbalist()
+        elif tile in RESOURCE_TILES:
+            node = RESOURCE_TILES[tile]
+            self.say(node["name"] + " deposit found. Press G to gather.")
         elif random.random() < (0.24 if self.player.region == "blackfen" else 0.19):
             self.encounter()
 
@@ -139,6 +154,42 @@ class Game:
                 self.keeper_dialogue()
             else:
                 break
+
+    def gather(self):
+        p = self.player
+        x, y = p.x, p.y
+        tile = self.worlds[p.region][y][x]
+        if tile not in RESOURCE_TILES:
+            self.say("There is nothing here to gather.")
+            return
+        node_key = f"{p.region}:{x}:{y}"
+        if node_key in p.gathered_nodes:
+            self.say("This resource node has already been depleted.")
+            return
+        result = harvest(tile)
+        if not result:
+            self.say("This resource cannot be harvested.")
+            return
+        resource, amount = result
+        p.resources[resource] = p.resources.get(resource, 0) + amount
+        p.gathered_nodes.append(node_key)
+        self.worlds[p.region][y][x] = "."
+        self.say(f"Gathered {amount} {resource}.")
+
+    def crafting_menu(self):
+        p = self.player
+        print("\\nCRAFTING BENCH")
+        print("Materials: " + " | ".join(f"{key}: {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
+        recipe_keys = list(RECIPES)
+        for index, key in enumerate(recipe_keys, 1):
+            recipe = RECIPES[key]
+            costs = ", ".join(f"{amount} {material}" for material, amount in recipe["cost"].items())
+            print(f"{index}) {recipe['name']} — {costs}")
+        choice = input("Craft item number, or Enter to close: ").strip()
+        if choice.isdigit() and 1 <= int(choice) <= len(recipe_keys):
+            success, message = craft(p, recipe_keys[int(choice) - 1])
+            self.say(message)
+        input("Press Enter...")
 
     def buy_potion(self):
         if self.player.gold >= 8:
@@ -380,6 +431,7 @@ class Game:
         print(f"Equipped weapon: {p.weapon} (+{item_data(p.weapon)['attack']} ATK)")
         print(f"Equipped armor:  {p.armor} (+{item_data(p.armor)['defense']} DEF)")
         print(f"Potions: {p.potions} | Gold: {p.gold}")
+        print("Materials: " + " | ".join(f"{key} {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
         if not p.inventory:
             print("No unequipped equipment.")
         else:
@@ -430,6 +482,10 @@ class Game:
                 self.move(*directions[command])
             elif command == "i":
                 self.inventory()
+            elif command == "g":
+                self.gather()
+            elif command == "b":
+                self.crafting_menu()
             elif command == "k":
                 self.skills()
             elif command == "c":
