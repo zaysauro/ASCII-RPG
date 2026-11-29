@@ -10,7 +10,7 @@ from .items import ITEMS, item_data, roll_loot
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
-Q        Quest      C  Character
+K        Skills     Q  Quest       C  Character
 H        Help       SAVE  Save game
 X        Quit
 """
