@@ -8,6 +8,7 @@ from .combat import random_enemy, player_damage, enemy_damage, enemy_turn
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
+from .environment import world_time, weather_for
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -75,16 +76,24 @@ class Game:
         print("=" * 55)
         print(f" {p.name:<17} LVL {p.level:<3} GOLD {p.gold:<6} XP {p.xp}/{p.level*20}")
         print(f" {p.class_name.upper():<8} HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]")
+        time = world_time(p.world_tick)
+        weather = weather_for(p.world_seed, p.world_tick, p.region)
         print(f" ATK {p.attack}  DEF {p.defense}  SKILL POINTS {p.skill_points}  SEED {p.world_seed}")
+        print(f" DAY {time['day']}  {time['period']} {time['clock']}  WEATHER: {weather['label']}")
         print("-" * 55)
 
     def render(self):
         os.system("cls" if os.name == "nt" else "clear")
         self.header()
         known = set(self.player.explored_tiles.get(self.player.region, []))
-        known = reveal_area(known, self.player.x, self.player.y, radius=5)
+        weather = weather_for(self.player.world_seed, self.player.world_tick, self.player.region)
+        time = world_time(self.player.world_tick)
+        radius = weather["visibility"]
+        if time["period"] == "Night":
+            radius = max(2, radius - 2)
+        known = reveal_area(known, self.player.x, self.player.y, radius=radius)
         self.player.explored_tiles[self.player.region] = sorted(known)
-        print(draw_world(self.worlds[self.player.region], self.player, known, radius=5))
+        print(draw_world(self.worlds[self.player.region], self.player, known, radius=radius))
         print("-" * 55)
         print(" @ You V Village C Catacombs S Shrine >/< Region gate")
         print(" R Ranger  H Herbalist  w Wood  o Ore  h Herbs  c Crystal")
@@ -104,6 +113,7 @@ class Game:
             self.say("The terrain blocks your way.")
             return
         self.player.x, self.player.y = nx, ny
+        self.player.world_tick += 1
         tile = grid[ny][nx]
         if tile == "V":
             self.village()
@@ -122,8 +132,11 @@ class Game:
         elif tile in RESOURCE_TILES:
             node = RESOURCE_TILES[tile]
             self.say(node["name"] + " deposit found. Press G to gather.")
-        elif random.random() < (0.24 if self.player.region == "blackfen" else 0.19):
-            self.encounter()
+        else:
+            weather = weather_for(self.player.world_seed, self.player.world_tick, self.player.region)
+            base_chance = 0.24 if self.player.region == "blackfen" else 0.19
+            if random.random() < min(0.8, base_chance + weather["encounter"]):
+                self.encounter()
 
     def change_region(self, region):
         self.player.region = region
@@ -174,6 +187,7 @@ class Game:
         p.resources[resource] = p.resources.get(resource, 0) + amount
         p.gathered_nodes.append(node_key)
         self.worlds[p.region][y][x] = "."
+        p.world_tick += 1
         self.say(f"Gathered {amount} {resource}.")
 
     def crafting_menu(self):
