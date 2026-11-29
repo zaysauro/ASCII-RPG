@@ -16,6 +16,8 @@ def build_world(region="ashenwood"):
             if random.random() < density:
                 grid[y][x] = obstacle
     if region == "ashenwood":
+        for x in range(20, 39):
+            grid[8][x] = "."
         for x in range(20, 5, -1):
             grid[8][x] = "."
         for y in range(8, 3, -1):
@@ -27,7 +29,7 @@ def build_world(region="ashenwood"):
         grid[4][5], grid[3][20], grid[12][34] = "V", "S", "C"
         grid[8][38] = ">"
     else:
-        for x in range(4, 37):
+        for x in range(2, 37):
             grid[8][x] = "."
         for y in range(3, 9):
             grid[y][20] = "."
