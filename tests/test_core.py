@@ -1,11 +1,12 @@
 import unittest
 from ashen_realms.entities import Player, Enemy
-from ashen_realms.world import build_world, can_walk
+from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
+
 
 class CoreTests(unittest.TestCase):
     def test_player_levels_up(self):
@@ -15,21 +16,21 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.max_hp, 35)
 
     def test_world_has_landmarks(self):
-        tiles = {tile for row in build_world("ashenwood") for tile in row}
+        tiles = {tile for row in build_world("ashenwood", seed=42) for tile in row}
         self.assertTrue({"V", "C", "S", ">"} <= tiles)
 
     def test_blackfen_has_return_gate_and_landmarks(self):
-        world = build_world("blackfen")
+        world = build_world("blackfen", seed=42)
         tiles = {tile for row in world for tile in row}
         self.assertTrue({"<", "R", "H"} <= tiles)
         self.assertTrue(can_walk(world, 2, 8))
 
     def test_region_gate_is_reachable(self):
-        world = build_world("ashenwood")
+        world = build_world("ashenwood", seed=42)
         self.assertTrue(all(can_walk(world, x, 8) for x in range(20, 39)))
 
     def test_boundaries_are_blocked(self):
-        self.assertFalse(can_walk(build_world(), 0, 0))
+        self.assertFalse(can_walk(build_world(seed=42), 0, 0))
 
     def test_combat_damage_minimum(self):
         player = Player()
@@ -75,6 +76,8 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.class_name, "warrior")
         self.assertEqual(player.learned_skills, ["power_strike"])
         self.assertEqual(player.skill_points, 0)
+        self.assertEqual(player.world_seed, 0)
+        self.assertEqual(player.explored_tiles, {})
 
     def test_skill_damage_is_positive(self):
         player = Player()
@@ -86,6 +89,36 @@ class CoreTests(unittest.TestCase):
             damage, message = enemy_turn(Player(), Enemy("Test", 10, 3, 1, 1, 1, ai=ai))
             self.assertGreaterEqual(damage, 0)
             self.assertTrue(message)
+
+    def test_world_generation_is_reproducible(self):
+        self.assertEqual(build_world("ashenwood", seed=912), build_world("ashenwood", seed=912))
+        self.assertNotEqual(build_world("ashenwood", seed=912), build_world("ashenwood", seed=913))
+
+    def test_regions_use_distinct_seed_streams(self):
+        self.assertNotEqual(build_world("ashenwood", seed=77), build_world("blackfen", seed=77))
+
+    def test_exploration_reveals_only_nearby_tiles(self):
+        explored = reveal_area(set(), 10, 8, radius=2)
+        self.assertIn("10,8", explored)
+        self.assertIn("12,8", explored)
+        self.assertNotIn("13,8", explored)
+
+    def test_map_hides_unknown_terrain_and_remembers_old_tiles(self):
+        world = [["." for _ in range(9)] for _ in range(5)]
+        player = Player(x=4, y=2)
+        known = reveal_area(set(), 4, 2, radius=1)
+        rendered = draw_world(world, player, known, radius=1)
+        rows = rendered.splitlines()
+        self.assertEqual(rows[0][0], " ")
+        self.assertEqual(rows[2][4], "@")
+        self.assertEqual(rows[2][3], ".")
+
+    def test_exploration_survives_save_round_trip(self):
+        player = Player(world_seed=1234, explored_tiles={"ashenwood": ["20,8", "21,8"]})
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.world_seed, 1234)
+        self.assertEqual(restored.explored_tiles, player.explored_tiles)
+
 
 if __name__ == "__main__":
     unittest.main()
