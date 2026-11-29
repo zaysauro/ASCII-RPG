@@ -8,7 +8,9 @@ from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
 from ashen_realms.environment import world_time, weather_for
-from ashen_realms.events import event_for, resolve_event\nfrom ashen_realms.camping import camp
+from ashen_realms.events import event_for, resolve_event
+from ashen_realms.camping import camp
+from ashen_realms.merchants import merchant_for
 
 
 class CoreTests(unittest.TestCase):
