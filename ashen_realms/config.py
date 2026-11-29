@@ -1,0 +1,4 @@
+WIDTH = 41
+HEIGHT = 17
+SAVE_PATH = "savegame.json"
+TITLE = "ASHEN REALMS"
