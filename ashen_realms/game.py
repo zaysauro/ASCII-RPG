@@ -77,7 +77,7 @@ class Game:
         print("-" * 55)
         print(" @ You V Village C Catacombs S Shrine >/< Region gate")
         print(" R Ranger  H Herbalist  T Trees  M Marsh  # Wall")
-        print(" Blank = undiscovered  lowercase = remembered terrain")
+        print(" Blank = undiscovered  lowercase letters = remembered landmarks")
         print("-" * 55)
         for msg in self.messages[-4:]:
             print(" " + msg)
