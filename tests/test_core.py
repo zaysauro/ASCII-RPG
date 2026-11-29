@@ -162,5 +162,18 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(restored.resources, player.resources)
         self.assertEqual(restored.gathered_nodes, player.gathered_nodes)
 
+
+    def test_legacy_save_gets_empty_material_bag(self):
+        player = Player.from_dict({"name": "Before Crafting"})
+        self.assertEqual(player.resources, {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0})
+        self.assertEqual(player.gathered_nodes, [])
+
+    def test_crafting_duplicate_does_not_consume_materials(self):
+        player = Player(resources={"wood": 4, "ore": 0, "herbs": 1, "crystal": 0}, inventory=["Ashwood bow"])
+        before = dict(player.resources)
+        success, _ = craft(player, "ashwood_bow")
+        self.assertFalse(success)
+        self.assertEqual(player.resources, before)
+
 if __name__ == "__main__":
     unittest.main()
