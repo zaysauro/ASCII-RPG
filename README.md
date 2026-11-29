@@ -29,7 +29,7 @@ python3 main.py
 
 ## Screenshots
 
-![Ashenwood overworld](docs/screenshots/ashenwood.svg)
+![Ashenwood fog-of-war gameplay capture, world seed 912](docs/screenshots/ashenwood.svg)
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
