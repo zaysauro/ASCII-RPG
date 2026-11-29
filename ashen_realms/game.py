@@ -3,7 +3,7 @@ import os
 import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
-from .world import build_world, draw_world, can_walk, REGION_NAMES
+from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_damage, enemy_turn
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
@@ -18,7 +18,6 @@ X        Quit
 class Game:
     def __init__(self):
         self.player = Player()
-        self.worlds = {"ashenwood": build_world("ashenwood"), "blackfen": build_world("blackfen")}
         self.running = True
         self.loaded_save = False
         self.messages = [
@@ -26,6 +25,12 @@ class Game:
             "The keeper of Cinderwatch speaks of a relic in the eastern catacombs.",
         ]
         self.load_if_present()
+        if not self.player.world_seed:
+            self.player.world_seed = random.randint(1, 999999)
+        self.worlds = {
+            "ashenwood": build_world("ashenwood", seed=self.player.world_seed),
+            "blackfen": build_world("blackfen", seed=self.player.world_seed),
+        }
 
     def say(self, message):
         self.messages.append(message)
@@ -40,7 +45,7 @@ class Game:
                         data = json.load(f)
                     self.player = Player.from_dict(data["player"])
                     self.loaded_save = True
-                    if self.player.region not in self.worlds:
+                    if self.player.region not in ("ashenwood", "blackfen"):
                         self.player.region = "ashenwood"
                     self.say("Your journey continues.")
                 except (OSError, ValueError, KeyError, TypeError):
@@ -65,10 +70,14 @@ class Game:
     def render(self):
         os.system("cls" if os.name == "nt" else "clear")
         self.header()
-        print(draw_world(self.worlds[self.player.region], self.player))
+        known = set(self.player.explored_tiles.get(self.player.region, []))
+        known = reveal_area(known, self.player.x, self.player.y, radius=5)
+        self.player.explored_tiles[self.player.region] = sorted(known)
+        print(draw_world(self.worlds[self.player.region], self.player, known, radius=5))
         print("-" * 55)
         print(" @ You V Village C Catacombs S Shrine >/< Region gate")
         print(" R Ranger  H Herbalist  T Trees  M Marsh  # Wall")
+        print(" Blank = undiscovered  lowercase = remembered terrain")
         print("-" * 55)
         for msg in self.messages[-4:]:
             print(" " + msg)
