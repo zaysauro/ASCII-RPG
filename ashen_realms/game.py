@@ -197,7 +197,23 @@ class Game:
         p.world_tick += 1
         self.say(f"Gathered {amount} {resource}.")
 
-    def rest(self):\n        p = self.player\n        tile = self.worlds[p.region][p.y][p.x]\n        if tile != ".":\n            self.say("You need open ground away from landmarks to make camp.")\n            return\n        success, message = camp(p)\n        self.say(message)\n        if not success:\n            return\n        weather = weather_for(p.world_seed, p.world_tick, p.region)\n        ambush_chance = min(0.35, 0.08 + weather["encounter"] * 0.5)\n        if random.random() < ambush_chance:\n            self.say("Something has followed the glow of your campfire!")\n            self.encounter()\n\n    def crafting_menu(self):
+    def rest(self):
+        p = self.player
+        tile = self.worlds[p.region][p.y][p.x]
+        if tile != ".":
+            self.say("You need open ground away from landmarks to make camp.")
+            return
+        success, message = camp(p)
+        self.say(message)
+        if not success:
+            return
+        weather = weather_for(p.world_seed, p.world_tick, p.region)
+        ambush_chance = min(0.35, 0.08 + weather["encounter"] * 0.5)
+        if random.random() < ambush_chance:
+            self.say("Something has followed the glow of your campfire!")
+            self.encounter()
+
+    def crafting_menu(self):
         p = self.player
         if self.worlds[p.region][p.y][p.x] != "V":
             self.say("Crafting requires the Cinderwatch workbench (stand on V).")
@@ -509,6 +525,8 @@ class Game:
                 self.inventory()
             elif command == "g":
                 self.gather()
+            elif command == "z":
+                self.rest()
             elif command == "b":
                 self.crafting_menu()
             elif command == "k":
