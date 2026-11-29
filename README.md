@@ -16,6 +16,8 @@ python3 main.py
 - `W/A/S/D`: move
 - `I`: inventory and equip gear
 - `K`: skill tree and skill learning
+- `G`: gather a resource node beneath the player
+- `B`: open the crafting menu
 - `SAVE`: save game
 - `C`: character sheet
 - `Q`: quest log
@@ -32,6 +34,15 @@ python3 main.py
 ![Ashenwood fog-of-war gameplay capture, world seed 912](docs/screenshots/ashenwood.svg)
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
+
+## Features in v0.6.0
+- Harvestable resource nodes: ashwood, iron ore, fen herbs and rare crystal
+- Resource nodes are generated deterministically from the world's seed
+- Gathering depletes a node permanently; depleted nodes stay depleted after saving and reloading
+- Four recipes for weapons, armor and healing tonics
+- Crafting consumes materials only after validating the full recipe cost
+- Material inventory and gathered-node state are stored in the save file
+- Crafted gear can be equipped through the existing inventory system
 
 ## Features in v0.5.0
 - Seeded regional maps: the same save always rebuilds the same world
@@ -89,4 +100,5 @@ python3 -m unittest discover -s tests -v
 - [x] 0.3: multi-room dungeon and boss encounter
 - [x] 0.4: classes, skill trees, status effects and enemy archetypes
 - [x] 0.5: seeded world generation and persistent fog of war
-- [ ] 0.6: crafting, gathering, dynamic world events, settings and expanded content
+- [x] 0.6: gathering, resource persistence and crafting recipes
+- [ ] 0.7: larger chunk-based world, dynamic events, NPC factions and procedural dungeons
