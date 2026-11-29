@@ -27,7 +27,8 @@ python3 main.py
 ## World legend
 - `@` Player · `V` Cinderwatch · `C` Catacombs · `S` Shrine
 - `>` / `<` Regional gates · `R` Ranger · `H` Herbalist
-- `T` Dark trees · `M` Marsh · `#` Boundary · `.` Trail
+- `T` Dark trees · `M` Marsh · `w` Ashwood · `o` Ore
+- `h` Fen herbs · `c` Crystal · `#` Boundary · `.` Trail
 
 ## Screenshots
 
