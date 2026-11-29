@@ -8,7 +8,7 @@ from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
 from ashen_realms.environment import world_time, weather_for
-from ashen_realms.events import event_for, resolve_event
+from ashen_realms.events import event_for, resolve_event\nfrom ashen_realms.camping import camp
 
 
 class CoreTests(unittest.TestCase):
@@ -220,7 +220,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.resources["herbs"], 2)
         self.assertIn("Rewards:", message)
 
-    def test_world_events_seen_survive_save_and_legacy_migration(self):
+    def test_camp_consumes_wood_advances_time_and_restores_resources(self):\n        player = Player(hp=10, mp=2, resources={"wood": 3, "ore": 0, "herbs": 0, "crystal": 0})\n        success, message = camp(player)\n        self.assertTrue(success)\n        self.assertEqual(player.resources["wood"], 1)\n        self.assertEqual(player.world_tick, 6)\n        self.assertEqual(player.hp, 22)\n        self.assertEqual(player.mp, 6)\n        self.assertIn("12 HP", message)\n\n    def test_camp_rejects_missing_supplies_without_changing_state(self):\n        player = Player(hp=10, mp=2, resources={"wood": 1, "ore": 0, "herbs": 0, "crystal": 0})\n        before = player.to_dict()\n        success, _ = camp(player)\n        self.assertFalse(success)\n        self.assertEqual(player.to_dict(), before)\n\n    def test_camp_rejects_full_health_and_mana_without_consuming_wood(self):\n        player = Player(resources={"wood": 5, "ore": 0, "herbs": 0, "crystal": 0})\n        before = player.to_dict()\n        success, _ = camp(player)\n        self.assertFalse(success)\n        self.assertEqual(player.to_dict(), before)\n\n    def test_world_events_seen_survive_save_and_legacy_migration(self):
         player = Player(world_events_seen=["ashenwood:2:supply_cache"])
         restored = Player.from_dict(player.to_dict())
         self.assertEqual(restored.world_events_seen, player.world_events_seen)
