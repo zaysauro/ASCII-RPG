@@ -85,6 +85,7 @@ ashen_realms/
   world.py
   combat.py
   items.py
+  crafting.py
   progression.py
   game.py
 tests/
