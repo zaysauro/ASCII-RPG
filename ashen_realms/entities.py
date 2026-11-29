@@ -30,6 +30,8 @@ class Player:
     learned_skills: list = field(default_factory=lambda: ["power_strike"])
     world_seed: int = 0
     explored_tiles: dict = field(default_factory=dict)
+    resources: dict = field(default_factory=lambda: {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0})
+    gathered_nodes: list = field(default_factory=list)
 
     def to_dict(self):
         return asdict(self)
@@ -44,6 +46,8 @@ class Player:
             "herbs_quest_done": False, "class_name": "warrior",
             "skill_points": 0, "learned_skills": ["power_strike"],
             "world_seed": 0, "explored_tiles": {},
+            "resources": {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0},
+            "gathered_nodes": [],
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
@@ -51,6 +55,12 @@ class Player:
             values["class_name"] = "warrior"
         if not isinstance(values["explored_tiles"], dict):
             values["explored_tiles"] = {}
+        if not isinstance(values["resources"], dict):
+            values["resources"] = {"wood": 0, "ore": 0, "herbs": 0, "crystal": 0}
+        else:
+            values["resources"] = {key: max(0, int(values["resources"].get(key, 0))) for key in ("wood", "ore", "herbs", "crystal")}
+        if not isinstance(values["gathered_nodes"], list):
+            values["gathered_nodes"] = []
         return cls(**values)
 
     def gain_xp(self, amount):
