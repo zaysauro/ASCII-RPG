@@ -11,7 +11,6 @@ from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
 from .events import event_for, resolve_event
 from .camping import camp
-from .splash import show_splash
 from .merchants import merchant_for
 
 HELP = """
@@ -524,7 +523,6 @@ class Game:
         input("\nPress Enter...")
 
     def run(self):
-        show_splash()
         if not self.loaded_save:
             name = input("What is your name, wanderer? ").strip()
             if name:
