@@ -15,7 +15,8 @@ from .merchants import merchant_for
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
-G        Gather     B  Craft       K  Skills\nZ        Camp / rest
+G        Gather     B  Craft       K  Skills
+Z        Camp / rest
 Q        Quest      C  Character
 H        Help       SAVE  Save game
 X        Quit
