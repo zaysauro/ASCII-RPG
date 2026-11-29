@@ -3,7 +3,10 @@ from .config import WIDTH, HEIGHT
 
 REGION_NAMES = {"ashenwood": "ASHENWOOD", "blackfen": "THE BLACKFEN"}
 
-def build_world(region="ashenwood"):
+
+def build_world(region="ashenwood", seed=None):
+    """Build a repeatable regional map when a world seed is supplied."""
+    rng = random.Random(seed + (0 if region == "ashenwood" else 1)) if seed is not None else random
     grid = [["." for _ in range(WIDTH)] for _ in range(HEIGHT)]
     for x in range(WIDTH):
         grid[0][x] = grid[HEIGHT - 1][x] = "#"
@@ -13,7 +16,7 @@ def build_world(region="ashenwood"):
     obstacle = "T" if region == "ashenwood" else "M"
     for y in range(2, HEIGHT - 2):
         for x in range(2, WIDTH - 2):
-            if random.random() < density:
+            if rng.random() < density:
                 grid[y][x] = obstacle
     if region == "ashenwood":
         for x in range(20, 39):
@@ -38,9 +41,44 @@ def build_world(region="ashenwood"):
             grid[12][x] = "."
     return grid
 
-def draw_world(grid, player):
-    return "\n".join("".join("@" if (x, y) == (player.x, player.y) else tile
-                             for x, tile in enumerate(row)) for y, row in enumerate(grid))
+
+def reveal_area(explored, x, y, radius=5):
+    """Return explored coordinate keys within a circular discovery radius."""
+    known = set(explored)
+    radius_sq = radius * radius
+    for ty in range(max(0, y - radius), min(HEIGHT, y + radius + 1)):
+        for tx in range(max(0, x - radius), min(WIDTH, x + radius + 1)):
+            if (tx - x) ** 2 + (ty - y) ** 2 <= radius_sq:
+                known.add(f"{tx},{ty}")
+    return known
+
+
+def draw_world(grid, player, explored=None, radius=5):
+    if explored is None:
+        return "\n".join("".join("@" if (x, y) == (player.x, player.y) else tile
+                                 for x, tile in enumerate(row)) for y, row in enumerate(grid))
+    visible = set()
+    radius_sq = radius * radius
+    for ty in range(max(0, player.y - radius), min(len(grid), player.y + radius + 1)):
+        for tx in range(max(0, player.x - radius), min(len(grid[0]), player.x + radius + 1)):
+            if (tx - player.x) ** 2 + (ty - player.y) ** 2 <= radius_sq:
+                visible.add(f"{tx},{ty}")
+    lines = []
+    for y, row in enumerate(grid):
+        chars = []
+        for x, tile in enumerate(row):
+            key = f"{x},{y}"
+            if (x, y) == (player.x, player.y):
+                chars.append("@")
+            elif key not in explored:
+                chars.append(" ")
+            elif key not in visible:
+                chars.append(tile.lower() if tile.isalpha() else tile)
+            else:
+                chars.append(tile)
+        lines.append("".join(chars))
+    return "\n".join(lines)
+
 
 def can_walk(grid, x, y):
     return 0 <= y < len(grid) and 0 <= x < len(grid[0]) and grid[y][x] not in ("#", "T", "M")
