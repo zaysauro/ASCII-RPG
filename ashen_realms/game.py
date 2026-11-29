@@ -11,6 +11,8 @@ from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
 from .events import event_for, resolve_event
 from .camping import camp
+from .splash import show_splash
+from .merchants import merchant_for
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -156,12 +158,14 @@ class Game:
 
     def village(self):
         self.say("CINDERWATCH — the last lantern-lit settlement.")
+        caravan = merchant_for(self.player.world_seed, self.player.world_tick, self.player.region)
         while True:
             print("\nCINDERWATCH MARKET")
             print("1) Healing potion — 8 gold")
             print("2) Iron longsword — 28 gold")
             print("3) Leather armor — 24 gold")
             print("4) Speak to the keeper")
+            print("5) Visit the Cinder Caravan" if caravan else "5) No traveling merchant today")
             print("Enter) Leave")
             choice = input("> ").strip().lower()
             if choice == "1":
@@ -172,8 +176,19 @@ class Game:
                 self.buy_item("Leather armor")
             elif choice == "4":
                 self.keeper_dialogue()
+            elif choice == "5" and caravan:
+                self.traveling_merchant(caravan)
             else:
                 break
+
+    def traveling_merchant(self, caravan):
+        print("\n" + caravan["name"] + " — Day " + str(caravan["day"]))
+        print("The merchant lays out two rare pieces beneath a soot-stained canvas.")
+        for index, name in enumerate(caravan["stock"], 1):
+            print(f"{index}) {name} — {ITEMS[name]['price']} gold")
+        choice = input("Buy an item number, or Enter to leave: ").strip()
+        if choice.isdigit() and 1 <= int(choice) <= len(caravan["stock"]):
+            self.buy_item(caravan["stock"][int(choice) - 1])
 
     def gather(self):
         p = self.player
@@ -509,7 +524,7 @@ class Game:
         input("\nPress Enter...")
 
     def run(self):
-        print(f"\n{TITLE}\nA kingdom buried in ash. A relic waiting in the dark.\n")
+        show_splash()
         if not self.loaded_save:
             name = input("What is your name, wanderer? ").strip()
             if name:
