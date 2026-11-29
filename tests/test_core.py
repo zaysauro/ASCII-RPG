@@ -245,9 +245,11 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.to_dict(), before)
 
     def test_traveling_merchant_has_stable_daily_stock(self):
-        first = merchant_for(991, 42, "ashenwood")
-        second = merchant_for(991, 47, "ashenwood")
-        self.assertEqual(first, second)
+        merchant = next((merchant_for(seed, 42, "ashenwood") for seed in range(1000)
+                         if merchant_for(seed, 42, "ashenwood") is not None), None)
+        self.assertIsNotNone(merchant)
+        self.assertEqual(merchant, merchant_for(next(seed for seed in range(1000)
+                                                    if merchant_for(seed, 42, "ashenwood") is not None), 47, "ashenwood"))
 
     def test_traveling_merchant_only_visits_ashenwood_during_daylight(self):
         self.assertIsNone(merchant_for(991, 0, "ashenwood"))
