@@ -45,6 +45,7 @@ python3 main.py
 - Wilderness camping on open ground, with a two-wood campfire cost
 - Rest advances the world clock by one hour and restores up to 12 HP and 4 MP
 - Campfires can attract hostile encounters; severe weather increases the risk
+- The Cinder Caravan visits Cinderwatch during daylight on selected world days, with seed-based stock
 - Resting is unavailable when fully recovered or without enough wood
 
 ## Features in v0.7.0 (in progress)
@@ -130,6 +131,4 @@ python3 -m unittest discover -s tests -v
 - [x] 0.6: gathering, resource persistence and crafting recipes
 - [x] 0.7: regional environment, weather and persistent wilderness events
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
-- [ ] 0.9: NPC schedules, factions, reputation and procedural dungeons
-- [x] 0.8: wilderness camping and traveling merchant prototype
 - [ ] 0.9: NPC schedules, factions, reputation and procedural dungeons
