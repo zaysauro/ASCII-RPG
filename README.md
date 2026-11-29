@@ -15,6 +15,7 @@ python3 main.py
 ## Controls
 - `W/A/S/D`: move
 - `I`: inventory and equip gear
+- `K`: skill tree and skill learning
 - `C`: character sheet
 - `Q`: quest log
 - `H`: help
@@ -31,6 +32,14 @@ python3 main.py
 ![Ashenwood overworld](docs/screenshots/ashenwood.svg)
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
+
+## Features in v0.4.0
+- Four playable classes: Warrior, Ranger, Mage and Rogue
+- Class-specific skills with MP costs and level requirements
+- Skill points earned on level-up
+- Damage-over-time effects: burn, poison and bleed
+- Enemy archetypes: aggressive, guarded, tactical and caster
+- Backward-compatible save migration for class progression
 
 ## Features in v0.3.0
 - Multi-chamber Sunken Sepulchre dungeon
@@ -57,6 +66,7 @@ ashen_realms/
   world.py
   combat.py
   items.py
+  progression.py
   game.py
 tests/
   test_core.py
@@ -70,5 +80,6 @@ python3 -m unittest discover -s tests -v
 ## Roadmap
 - [x] 0.2: second region, equipment drops, shop, NPCs, side quest
 - [x] 0.3: multi-room dungeon and boss encounter
-- [ ] 0.4: enemy AI, classes, skills, magic, status effects, crafting
+- [x] 0.4: classes, skill trees, status effects and enemy archetypes
+- [ ] 0.5: crafting, world events, richer saves, settings, expanded content
 - [ ] 0.5: world events, richer saves, settings, expanded content

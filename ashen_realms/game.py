@@ -69,7 +69,7 @@ class Game:
         for msg in self.messages[-4:]:
             print(" " + msg)
         print("-" * 55)
-        print(" [WASD] Move [I] Inventory [Q] Quest [H] Help")
+        print(" [WASD] Move [I] Inventory [K] Skills [Q] Quest [H] Help")
         print(" [C] Character [SAVE] Save [X] Exit")
 
     def move(self, dx, dy):
@@ -227,12 +227,15 @@ class Game:
         while enemy.hp > 0 and self.player.hp > 0:
             self.render()
             print(f"\nA {enemy.name} ({enemy.hp} HP) blocks your path.")
-            print("[A] Attack  [P] Potion  [R] Run")
+            print("[A] Attack  [S] Skill  [P] Potion  [R] Run")
             action = input("> ").strip().lower()
             if action == "a":
                 damage = player_damage(self.player, enemy)
                 enemy.hp -= damage
                 self.say(f"You strike for {damage} damage.")
+            elif action == "s":
+                if not self.use_skill(enemy):
+                    continue
             elif action == "p":
                 if self.player.potions < 1:
                     self.say("You have no potions.")
@@ -276,6 +279,68 @@ class Game:
                 self.player.inventory.append(loot)
                 self.say(f"LOOT: {loot} dropped. Check your inventory.")
             return True
+
+    def use_skill(self, enemy):
+        learned = [name for name in self.player.learned_skills if name in SKILLS]
+        print("\nSKILLS")
+        for index, name in enumerate(learned, 1):
+            skill = SKILLS[name]
+            print(str(index) + ") " + skill["name"] + " — " + str(skill["cost"]) + " MP")
+        choice = input("Choose skill, or Enter to cancel: ").strip()
+        if not choice or not choice.isdigit() or not 1 <= int(choice) <= len(learned):
+            return False
+        skill = SKILLS[learned[int(choice) - 1]]
+        if self.player.mp < skill["cost"]:
+            self.say("Not enough MP.")
+            return False
+        self.player.mp -= skill["cost"]
+        damage = skill_damage(self.player, enemy, skill)
+        enemy.hp -= damage
+        self.say(skill["name"] + " deals " + str(damage) + " damage.")
+        if skill.get("effect") and enemy.hp > 0:
+            effect = dict(skill["effect"])
+            enemy.status_effects.append(effect)
+            self.say(enemy.name + " is afflicted with " + effect["kind"] + ".")
+        return True
+
+    def tick_enemy_effects(self, enemy):
+        remaining = []
+        for effect in enemy.status_effects:
+            enemy.hp -= effect["damage"]
+            effect["turns"] -= 1
+            self.say(enemy.name + " suffers " + str(effect["damage"]) + " " + effect["kind"] + " damage.")
+            if effect["turns"] > 0:
+                remaining.append(effect)
+        enemy.status_effects = remaining
+
+    def skills(self):
+        p = self.player
+        profile = CLASSES[p.class_name]
+        print("\n" + profile["name"] + " — " + profile["description"])
+        print("Skill points: " + str(p.skill_points))
+        for name in profile["skills"]:
+            skill = SKILLS[name]
+            print(skill["name"] + " (" + str(skill["cost"]) + " MP), level " + str(skill["level"]) + ": " + ("LEARNED" if name in p.learned_skills else "not learned"))
+        choice = input("Enter skill key to learn, or Enter to close: ").strip().lower().replace(" ", "_")
+        if choice in profile["skills"] and choice not in p.learned_skills:
+            skill = SKILLS[choice]
+            if p.level >= skill["level"] and p.skill_points > 0:
+                p.skill_points -= 1
+                p.learned_skills.append(choice)
+                self.say("Learned " + skill["name"] + ".")
+            else:
+                self.say("You need the required level and one skill point.")
+
+    def choose_class(self):
+        print("\nChoose your path:")
+        for key, profile in CLASSES.items():
+            print(key + ") " + profile["name"] + " — " + profile["description"])
+        choice = input("Class [warrior/ranger/mage/rogue] (warrior): ").strip().lower()
+        if choice not in CLASSES:
+            choice = "warrior"
+        self.player.class_name = choice
+        self.player.learned_skills = [CLASSES[choice]["starting_skill"]]
+        self.say("You take the path of the " + CLASSES[choice]["name"] + ".")
 
     def equip(self, name):
         data = item_data(name)
@@ -339,6 +404,7 @@ class Game:
         name = input("What is your name, wanderer? ").strip()
         if name:
             self.player.name = name[:18]
+        self.choose_class()
         while self.running:
             self.render()
             command = input("> ").strip().lower()
@@ -347,6 +413,8 @@ class Game:
                 self.move(*directions[command])
             elif command == "i":
                 self.inventory()
+            elif command == "k":
+                self.skills()
             elif command == "c":
                 self.character()
             elif command == "q":

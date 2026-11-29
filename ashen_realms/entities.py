@@ -25,6 +25,9 @@ class Player:
     blackfen_kills: int = 0
     herbs_quest_taken: bool = False
     herbs_quest_done: bool = False
+    class_name: str = "warrior"
+    skill_points: int = 0
+    learned_skills: list = field(default_factory=lambda: ["power_strike"])
 
     def to_dict(self):
         return asdict(self)
@@ -33,13 +36,16 @@ class Player:
     def from_dict(cls, data):
         allowed = cls.__dataclass_fields__.keys()
         values = {k: v for k, v in data.items() if k in allowed}
-        # Backward-compatible defaults for saves created in v0.1.
-        values.setdefault("region", "ashenwood")
-        values.setdefault("inventory", [])
-        values.setdefault("fen_herbs", 0)
-        values.setdefault("blackfen_kills", 0)
-        values.setdefault("herbs_quest_taken", False)
-        values.setdefault("herbs_quest_done", False)
+        defaults = {
+            "region": "ashenwood", "inventory": [], "fen_herbs": 0,
+            "blackfen_kills": 0, "herbs_quest_taken": False,
+            "herbs_quest_done": False, "class_name": "warrior",
+            "skill_points": 0, "learned_skills": ["power_strike"],
+        }
+        for key, value in defaults.items():
+            values.setdefault(key, value)
+        if values["class_name"] not in ("warrior", "ranger", "mage", "rogue"):
+            values["class_name"] = "warrior"
         return cls(**values)
 
     def gain_xp(self, amount):
@@ -53,7 +59,9 @@ class Player:
             self.attack += 2
             self.hp = self.max_hp
             self.mp = self.max_mp
+            self.skill_points += 1
             messages.append(f"LEVEL UP! You reached level {self.level}.")
+            messages.append("You gained 1 skill point.")
         return messages
 
 @dataclass
@@ -65,3 +73,5 @@ class Enemy:
     xp: int
     gold: int
     glyph: str = "m"
+    ai: str = "aggressive"
+    status_effects: list = field(default_factory=list)

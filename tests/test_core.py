@@ -4,6 +4,8 @@ from ashen_realms.world import build_world, can_walk
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
+from ashen_realms.progression import CLASSES, SKILLS, skill_damage
+from ashen_realms.combat import enemy_turn
 
 class CoreTests(unittest.TestCase):
     def test_player_levels_up(self):
@@ -57,6 +59,33 @@ class CoreTests(unittest.TestCase):
         first, second = ASHEN_WARDEN(), ASHEN_WARDEN()
         first.hp = 1
         self.assertNotEqual(first.hp, second.hp)
+
+    def test_four_classes_have_valid_starting_skills(self):
+        self.assertEqual(set(CLASSES), {"warrior", "ranger", "mage", "rogue"})
+        for profile in CLASSES.values():
+            self.assertIn(profile["starting_skill"], profile["skills"])
+
+    def test_level_up_grants_skill_point(self):
+        player = Player()
+        player.gain_xp(20)
+        self.assertEqual(player.skill_points, 1)
+
+    def test_legacy_save_gets_class_defaults(self):
+        player = Player.from_dict({"name": "Legacy", "level": 3})
+        self.assertEqual(player.class_name, "warrior")
+        self.assertEqual(player.learned_skills, ["power_strike"])
+        self.assertEqual(player.skill_points, 0)
+
+    def test_skill_damage_is_positive(self):
+        player = Player()
+        enemy = Enemy("Dummy", 20, 1, 99, 1, 1)
+        self.assertGreaterEqual(skill_damage(player, enemy, SKILLS["power_strike"]), 1)
+
+    def test_enemy_ai_archetypes_are_defined(self):
+        for ai in ("aggressive", "guarded", "tactical", "caster"):
+            damage, message = enemy_turn(Player(), Enemy("Test", 10, 3, 1, 1, 1, ai=ai))
+            self.assertGreaterEqual(damage, 0)
+            self.assertTrue(message)
 
 if __name__ == "__main__":
     unittest.main()
