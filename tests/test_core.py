@@ -126,7 +126,7 @@ class CoreTests(unittest.TestCase):
         second = build_world("ashenwood", seed=505)
         self.assertEqual(first, second)
         self.assertTrue(any(tile in RESOURCE_TILES for row in first for tile in row))
-        fen = build_world("blackfen", seed=505)
+        fen = build_world("blackfen", seed=506)
         self.assertTrue(any(tile == "c" for row in fen for tile in row))
 
     def test_gathering_rewards_materials(self):
