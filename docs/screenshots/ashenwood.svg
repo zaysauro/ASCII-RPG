@@ -34,7 +34,7 @@
 <path d="M70 704H1130" stroke="#465156"/>
 <g font-family="monospace" font-size="15" fill="#b9b5a6">
 <text x="78" y="643">@ You · V Village · C Catacombs · S Shrine · &gt;/&lt; Regional gate</text>
-<text x="78" y="670">Blank = undiscovered · lowercase = remembered terrain</text>
+<text x="78" y="670">Blank = undiscovered · lowercase letters = remembered landmarks</text>
 <text x="78" y="695" fill="#c28d55">The old kingdom is ash. Something still moves beneath it.</text>
 </g>
 </svg>
