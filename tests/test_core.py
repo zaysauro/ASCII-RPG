@@ -6,6 +6,7 @@ from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
+from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
 
 
 class CoreTests(unittest.TestCase):
@@ -119,6 +120,47 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(restored.world_seed, 1234)
         self.assertEqual(restored.explored_tiles, player.explored_tiles)
 
+
+    def test_resource_nodes_are_generated_deterministically(self):
+        first = build_world("ashenwood", seed=505)
+        second = build_world("ashenwood", seed=505)
+        self.assertEqual(first, second)
+        self.assertTrue(any(tile in RESOURCE_TILES for row in first for tile in row))
+        fen = build_world("blackfen", seed=505)
+        self.assertTrue(any(tile == "c" for row in fen for tile in row))
+
+    def test_gathering_rewards_materials(self):
+        result = harvest("w")
+        self.assertEqual(result[0], "wood")
+        self.assertIn(result[1], (1, 2, 3))
+        self.assertIsNone(harvest("."))
+
+    def test_crafting_consumes_materials_and_adds_equipment(self):
+        player = Player(resources={"wood": 4, "ore": 0, "herbs": 1, "crystal": 0})
+        success, message = craft(player, "ashwood_bow")
+        self.assertTrue(success)
+        self.assertIn("Ashwood bow", player.inventory)
+        self.assertEqual(player.resources["wood"], 0)
+        self.assertEqual(player.resources["herbs"], 0)
+
+    def test_crafting_rejects_missing_materials_without_consuming(self):
+        player = Player(resources={"wood": 3, "ore": 0, "herbs": 1, "crystal": 0})
+        success, message = craft(player, "ashwood_bow")
+        self.assertFalse(success)
+        self.assertEqual(player.resources["wood"], 3)
+
+    def test_crafting_consumable_adds_potion(self):
+        player = Player(resources={"wood": 0, "ore": 0, "herbs": 2, "crystal": 1})
+        before = player.potions
+        success, _ = craft(player, "crystal_tonic")
+        self.assertTrue(success)
+        self.assertEqual(player.potions, before + 1)
+
+    def test_gathering_inventory_survives_save_round_trip(self):
+        player = Player(resources={"wood": 7, "ore": 2, "herbs": 4, "crystal": 1}, gathered_nodes=["ashenwood:3:4"])
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.resources, player.resources)
+        self.assertEqual(restored.gathered_nodes, player.gathered_nodes)
 
 if __name__ == "__main__":
     unittest.main()
