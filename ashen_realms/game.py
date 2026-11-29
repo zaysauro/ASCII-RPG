@@ -9,6 +9,7 @@ from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
+from .events import event_for, resolve_event
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -137,6 +138,11 @@ class Game:
             base_chance = 0.24 if self.player.region == "blackfen" else 0.19
             if random.random() < min(0.8, base_chance + weather["encounter"]):
                 self.encounter()
+            else:
+                event = event_for(self.player.world_seed, self.player.world_tick, self.player.region)
+                if event and event["id"] not in self.player.world_events_seen:
+                    self.player.world_events_seen.append(event["id"])
+                    self.say(resolve_event(self.player, event))
 
     def change_region(self, region):
         self.player.region = region
