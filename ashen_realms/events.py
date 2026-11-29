@@ -1,0 +1,47 @@
+"""Seeded wilderness events with persistent one-time resolution."""
+import random
+
+EVENTS = (
+    {"key": "supply_cache", "name": "Abandoned supply cache", "message": "You find a weatherproof cache beneath a fallen cart.", "gold": (3, 9), "resource": ("herbs", 1, 2)},
+    {"key": "pilgrims", "name": "Ash pilgrims", "message": "A pair of ash pilgrims share a quiet blessing. Your spirit steadies.", "mp": 3},
+    {"key": "scavengers", "name": "Scavenger remains", "message": "You discover the remains of a scavenger's pack.", "gold": (1, 5), "resource": ("wood", 1, 2)},
+    {"key": "old_waystone", "name": "Forgotten waystone", "message": "A forgotten waystone hums beneath your hand. Its warmth closes your wounds.", "hp": 8},
+)
+
+
+def event_for(seed, tick, region):
+    """Return the same possible event for each 3-hour world-time window."""
+    slot = max(0, int(tick)) // 18
+    region_offset = 0 if region == "ashenwood" else 15401
+    rng = random.Random(int(seed) + slot * 65537 + region_offset)
+    if rng.random() >= 0.32:
+        return None
+    event = dict(rng.choice(EVENTS))
+    event["id"] = f"{region}:{slot}:{event['key']}"
+    return event
+
+
+def resolve_event(player, event):
+    """Apply an event reward and return a concise result message."""
+    rewards = []
+    if "gold" in event:
+        amount = sum(event["gold"]) // 2
+        player.gold += amount
+        rewards.append(f"{amount} gold")
+    if "resource" in event:
+        resource, low, high = event["resource"]
+        amount = low if low == high else low + (high - low) // 2
+        player.resources[resource] = player.resources.get(resource, 0) + amount
+        rewards.append(f"{amount} {resource}")
+    if "mp" in event:
+        restored = min(event["mp"], player.max_mp - player.mp)
+        player.mp += restored
+        if restored:
+            rewards.append(f"{restored} MP")
+    if "hp" in event:
+        restored = min(event["hp"], player.max_hp - player.hp)
+        player.hp += restored
+        if restored:
+            rewards.append(f"{restored} HP")
+    suffix = " Rewards: " + ", ".join(rewards) + "." if rewards else " You are already at full strength."
+    return event["message"] + suffix
