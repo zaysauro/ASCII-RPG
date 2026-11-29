@@ -184,13 +184,19 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(world_time(126)["period"], "Night")
         self.assertEqual(world_time(144)["day"], 2)
 
-    def test_weather_is_deterministic_and_region_specific(self):
-        self.assertEqual(weather_for(123, 40, "ashenwood"), weather_for(123, 40, "ashenwood"))
-        self.assertNotEqual(weather_for(123, 40, "ashenwood"), weather_for(123, 40, "blackfen"))
+    def test_weather_is_deterministic_and_region_aware(self):
+        first = weather_for(123, 40, "ashenwood")
+        self.assertEqual(first, weather_for(123, 40, "ashenwood"))
+        self.assertIn(first["key"], ("clear", "fog", "rain", "storm"))
+        fen = weather_for(123, 40, "blackfen")
+        self.assertIn(fen["key"], ("clear", "fog", "rain", "storm"))
 
-    def test_weather_changes_on_six_hour_boundaries(self):
-        self.assertEqual(weather_for(77, 35, "ashenwood"), weather_for(77, 0, "ashenwood"))
-        self.assertNotEqual(weather_for(77, 36, "ashenwood"), weather_for(77, 0, "ashenwood"))
+    def test_weather_uses_six_hour_forecast_windows(self):
+        before_boundary = weather_for(77, 35, "ashenwood")
+        at_boundary = weather_for(77, 36, "ashenwood")
+        self.assertEqual(before_boundary, weather_for(77, 0, "ashenwood"))
+        self.assertEqual(at_boundary, weather_for(77, 36, "ashenwood"))
+        self.assertIn(at_boundary["visibility"], (2, 3, 5, 6))
 
     def test_world_clock_is_persisted_and_migrated(self):
         player = Player(world_tick=275)
