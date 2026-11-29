@@ -22,6 +22,7 @@ class Player:
     quest_taken: bool = False
     relic_found: bool = False
     fen_herbs: int = 0
+    blackfen_kills: int = 0
     herbs_quest_taken: bool = False
     herbs_quest_done: bool = False
 
@@ -36,6 +37,7 @@ class Player:
         values.setdefault("region", "ashenwood")
         values.setdefault("inventory", [])
         values.setdefault("fen_herbs", 0)
+        values.setdefault("blackfen_kills", 0)
         values.setdefault("herbs_quest_taken", False)
         values.setdefault("herbs_quest_done", False)
         return cls(**values)
