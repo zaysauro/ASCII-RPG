@@ -1,16 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
-<rect width="1200" height="760" fill="#090b0d"/><rect x="28" y="24" width="1144" height="712" rx="18" fill="#111619" stroke="#394449" stroke-width="2"/>
-<path d="M28 82H1172" stroke="#394449"/><circle cx="58" cy="53" r="8" fill="#a65b5b"/><circle cx="86" cy="53" r="8" fill="#b18a4e"/><circle cx="114" cy="53" r="8" fill="#628b68"/><text x="600" y="60" fill="#aab6b8" text-anchor="middle" font-family="monospace" font-size="18">ASHEN REALMS — TERMINAL</text>
-<g font-family="monospace" fill="#d7d0bd"><text x="76" y="132" font-size="25" fill="#c28d55">ASHEN REALMS</text><text x="76" y="164" font-size="17" fill="#aab6b8">ASHENWOOD</text><text x="76" y="208" font-size="17">Wanderer          LVL 1   GOLD 12</text><text x="76" y="238" font-size="17">HP [30/30]  MP [ 8/8]  ATK 6  DEF 2</text></g><path d="M70 260H1130" stroke="#465156"/>
-<g font-family="monospace" font-size="18" fill="#9b9b87" xml:space="preserve">
-<text x="82" y="304">####################################################</text>
-<text x="82" y="334">#..T.....T.............T....T...........T..........#</text>
-<text x="82" y="364">#.....T......T..................T..................#</text>
-<text x="82" y="394">#....V...............S......................T......#</text>
-<text x="82" y="424">#.....T..............@........T....................#</text>
-<text x="82" y="454">#....................T.............................#</text>
-<text x="82" y="484">#....T...............T..............T..............#</text>
-<text x="82" y="514">#....................T.................C...........#</text>
-<text x="82" y="544">#.................................................>#</text>
-<text x="82" y="574">####################################################</text></g>
-<path d="M70 604H1130" stroke="#465156"/><g font-family="monospace" font-size="16" fill="#b9b5a6"><text x="76" y="640">@ You  V Village  C Catacombs  S Shrine  &gt; Region gate</text><text x="76" y="674" fill="#c28d55">The old kingdom is ash. Something still moves beneath it.</text><text x="76" y="704">[WASD] Move   [I] Inventory   [Q] Quest   [C] Character   [X] Exit</text></g></svg>
+<rect width="1200" height="760" fill="#090b0d"/>
+<rect x="28" y="24" width="1144" height="712" rx="18" fill="#111619" stroke="#394449" stroke-width="2"/>
+<path d="M28 82H1172" stroke="#394449"/>
+<circle cx="58" cy="53" r="8" fill="#a65b5b"/><circle cx="86" cy="53" r="8" fill="#b18a4e"/><circle cx="114" cy="53" r="8" fill="#628b68"/>
+<text x="600" y="60" fill="#aab6b8" text-anchor="middle" font-family="monospace" font-size="18">ASHEN REALMS — TERMINAL EXPLORATION</text>
+<g font-family="monospace" fill="#d7d0bd">
+<text x="78" y="132" font-size="25" fill="#c28d55">ASHEN REALMS</text>
+<text x="78" y="163" font-size="17" fill="#aab6b8">ASHENWOOD · WORLD SEED 912</text>
+<text x="78" y="205" font-size="17">Wanderer          LVL 1   GOLD 12   XP 0/20</text>
+<text x="78" y="234" font-size="17">WARRIOR  HP [30/30]  MP [ 8/ 8]</text>
+<text x="78" y="263" font-size="17">ATK 6  DEF 2  SKILL POINTS 0  SEED 912</text>
+</g>
+<path d="M70 278H1130" stroke="#465156"/>
+<g font-family="monospace" font-size="17" fill="#9b9b87" xml:space="preserve">
+<text x="112" y="300">                                         </text>
+<text x="112" y="323">                                         </text>
+<text x="112" y="346">                                         </text>
+<text x="112" y="369">                    S                    </text>
+<text x="112" y="392">                 T..T...                 </text>
+<text x="112" y="415">                .......T.                </text>
+<text x="112" y="438">                ..T.T....                </text>
+<text x="112" y="461">                T..T..T..                </text>
+<text x="112" y="484">               .....@.....               </text>
+<text x="112" y="507">                .........                </text>
+<text x="112" y="530">                .T....TT.                </text>
+<text x="112" y="553">                .T...T...                </text>
+<text x="112" y="576">                 .......                 </text>
+<text x="112" y="599">                    .                    </text>
+<text x="112" y="622">                                         </text>
+<text x="112" y="645">                                         </text>
+<text x="112" y="668">                                         </text>
+</g>
+<path d="M70 704H1130" stroke="#465156"/>
+<g font-family="monospace" font-size="15" fill="#b9b5a6">
+<text x="78" y="643">@ You · V Village · C Catacombs · S Shrine · &gt;/&lt; Regional gate</text>
+<text x="78" y="670">Blank = undiscovered · lowercase = remembered terrain</text>
+<text x="78" y="695" fill="#c28d55">The old kingdom is ash. Something still moves beneath it.</text>
+</g>
+</svg>
