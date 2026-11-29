@@ -36,6 +36,14 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
+## Features in v0.7.0 (in progress)
+- Persistent in-game clock: one hour passes every six successful movement/gather actions
+- Day, morning, dusk and night periods, with the current day and time shown in the HUD
+- Deterministic regional weather forecasts: clear skies, fog, rain and thunderstorms
+- Night and severe weather reduce exploration visibility
+- Fog and storms make wilderness encounters more likely
+- World time is saved and legacy saves migrate with a zeroed clock
+
 ## Features in v0.6.0
 - Harvestable resource nodes: ashwood, iron ore, fen herbs and rare crystal
 - Resource nodes are generated deterministically from the world's seed
