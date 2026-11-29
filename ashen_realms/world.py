@@ -39,6 +39,13 @@ def build_world(region="ashenwood", seed=None):
         grid[8][2], grid[3][20], grid[12][33] = "<", "R", "H"
         for x in range(20, 34):
             grid[12][x] = "."
+    # Resource nodes are placed only on open ground, leaving all landmark paths intact.
+    nodes = ("w", "o", "h", "c") if region == "blackfen" else ("w", "o", "h")
+    weights = (0.30, 0.25, 0.40, 0.05) if region == "blackfen" else (0.48, 0.28, 0.24)
+    for y in range(2, HEIGHT - 2):
+        for x in range(2, WIDTH - 2):
+            if grid[y][x] == "." and rng.random() < 0.035:
+                grid[y][x] = rng.choices(nodes, weights=weights, k=1)[0]
     return grid
 
 
