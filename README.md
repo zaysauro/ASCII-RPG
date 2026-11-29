@@ -42,6 +42,8 @@ python3 main.py
 - Deterministic regional weather forecasts: clear skies, fog, rain and thunderstorms
 - Night and severe weather reduce exploration visibility
 - Fog and storms make wilderness encounters more likely
+- Seeded wilderness events: abandoned caches, ash pilgrims, scavenger remains and forgotten waystones
+- Event rewards affect gold, materials, HP or MP; each event window resolves only once per save
 - World time is saved and legacy saves migrate with a zeroed clock
 
 ## Features in v0.6.0
@@ -95,6 +97,7 @@ ashen_realms/
   items.py
   crafting.py
   environment.py
+  events.py
   progression.py
   game.py
 tests/
