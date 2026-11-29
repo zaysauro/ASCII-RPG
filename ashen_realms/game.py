@@ -178,7 +178,7 @@ class Game:
 
     def crafting_menu(self):
         p = self.player
-        print("\\nCRAFTING BENCH")
+        print("\nCRAFTING BENCH")
         print("Materials: " + " | ".join(f"{key}: {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
         recipe_keys = list(RECIPES)
         for index, key in enumerate(recipe_keys, 1):
@@ -453,6 +453,7 @@ class Game:
         print(f"HP {p.hp}/{p.max_hp} | MP {p.mp}/{p.max_mp}")
         print(f"Attack {p.attack} | Defense {p.defense}")
         print(f"XP {p.xp}/{p.level*20} | Gold {p.gold} | World seed {p.world_seed}")
+        print("Materials: " + " | ".join(f"{key} {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
         input("\nPress Enter...")
 
     def quest(self):
