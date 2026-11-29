@@ -213,13 +213,11 @@ class Game:
         self.say("THE SUNKEN SEPULCHRE — the stone seals behind you.")
         for room in CATACOMB_ROOMS:
             self.say(f"{room['name']}: {room['description']}")
-            self.encounter(force=True)
-            if self.player.hp <= 0:
+            if not self.encounter(force=True):
                 return
 
         self.say("A throne of fused bone stirs. THE ASHEN WARDEN rises.")
-        self.encounter(force=True, enemy_override=ASHEN_WARDEN())
-        if self.player.hp > 0:
+        if self.encounter(force=True, enemy_override=ASHEN_WARDEN()):
             self.player.relic_found = True
             self.say("THE ASHEN RELIC is yours. Return to the keeper.")
 
@@ -264,6 +262,7 @@ class Game:
             self.player.region = "ashenwood"
             self.player.x, self.player.y = 5, 4
             self.say("You fall. Cinderwatch's healer drags you back. 5 gold lost.")
+            return False
         else:
             self.say(f"{enemy.name} is slain. +{enemy.xp} XP, +{enemy.gold} gold.")
             self.player.gold += enemy.gold
@@ -276,6 +275,7 @@ class Game:
             if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
                 self.player.inventory.append(loot)
                 self.say(f"LOOT: {loot} dropped. Check your inventory.")
+            return True
 
     def equip(self, name):
         data = item_data(name)
