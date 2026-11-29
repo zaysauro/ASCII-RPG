@@ -7,6 +7,7 @@ from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
+from ashen_realms.environment import world_time, weather_for
 
 
 class CoreTests(unittest.TestCase):
@@ -174,6 +175,29 @@ class CoreTests(unittest.TestCase):
         success, _ = craft(player, "ashwood_bow")
         self.assertFalse(success)
         self.assertEqual(player.resources, before)
+
+    def test_world_clock_advances_through_day_and_night(self):
+        self.assertEqual(world_time(0)["clock"], "00:00")
+        self.assertEqual(world_time(36)["period"], "Morning")
+        self.assertEqual(world_time(66)["period"], "Day")
+        self.assertEqual(world_time(108)["period"], "Dusk")
+        self.assertEqual(world_time(126)["period"], "Night")
+        self.assertEqual(world_time(144)["day"], 2)
+
+    def test_weather_is_deterministic_and_region_specific(self):
+        self.assertEqual(weather_for(123, 40, "ashenwood"), weather_for(123, 40, "ashenwood"))
+        self.assertNotEqual(weather_for(123, 40, "ashenwood"), weather_for(123, 40, "blackfen"))
+
+    def test_weather_changes_on_six_hour_boundaries(self):
+        self.assertEqual(weather_for(77, 35, "ashenwood"), weather_for(77, 0, "ashenwood"))
+        self.assertNotEqual(weather_for(77, 36, "ashenwood"), weather_for(77, 0, "ashenwood"))
+
+    def test_world_clock_is_persisted_and_migrated(self):
+        player = Player(world_tick=275)
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.world_tick, 275)
+        legacy = Player.from_dict({"name": "Before the clock"})
+        self.assertEqual(legacy.world_tick, 0)
 
 if __name__ == "__main__":
     unittest.main()
