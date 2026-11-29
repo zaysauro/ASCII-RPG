@@ -28,6 +28,8 @@ class Player:
     class_name: str = "warrior"
     skill_points: int = 0
     learned_skills: list = field(default_factory=lambda: ["power_strike"])
+    world_seed: int = 0
+    explored_tiles: dict = field(default_factory=dict)
 
     def to_dict(self):
         return asdict(self)
@@ -41,11 +43,14 @@ class Player:
             "blackfen_kills": 0, "herbs_quest_taken": False,
             "herbs_quest_done": False, "class_name": "warrior",
             "skill_points": 0, "learned_skills": ["power_strike"],
+            "world_seed": 0, "explored_tiles": {},
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
         if values["class_name"] not in ("warrior", "ranger", "mage", "rogue"):
             values["class_name"] = "warrior"
+        if not isinstance(values["explored_tiles"], dict):
+            values["explored_tiles"] = {}
         return cls(**values)
 
     def gain_xp(self, amount):
