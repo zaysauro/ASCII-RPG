@@ -10,10 +10,11 @@ from .items import ITEMS, item_data, roll_loot
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
 from .events import event_for, resolve_event
+from .camping import camp
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
-G        Gather     B  Craft       K  Skills
+G        Gather     B  Craft       K  Skills\nZ        Camp / rest
 Q        Quest      C  Character
 H        Help       SAVE  Save game
 X        Quit
@@ -104,7 +105,7 @@ class Game:
         for msg in self.messages[-4:]:
             print(" " + msg)
         print("-" * 55)
-        print(" [WASD] Move [G] Gather [B] Craft [I] Inventory [K] Skills")
+        print(" [WASD] Move [G] Gather [B] Craft [I] Inventory [K] Skills\n [Z] Camp / rest (2 wood)")
         print(" [Q] Quest [C] Character [H] Help [SAVE] Save [X] Exit")
 
     def move(self, dx, dy):
@@ -196,7 +197,7 @@ class Game:
         p.world_tick += 1
         self.say(f"Gathered {amount} {resource}.")
 
-    def crafting_menu(self):
+    def rest(self):\n        p = self.player\n        tile = self.worlds[p.region][p.y][p.x]\n        if tile != ".":\n            self.say("You need open ground away from landmarks to make camp.")\n            return\n        success, message = camp(p)\n        self.say(message)\n        if not success:\n            return\n        weather = weather_for(p.world_seed, p.world_tick, p.region)\n        ambush_chance = min(0.35, 0.08 + weather["encounter"] * 0.5)\n        if random.random() < ambush_chance:\n            self.say("Something has followed the glow of your campfire!")\n            self.encounter()\n\n    def crafting_menu(self):
         p = self.player
         if self.worlds[p.region][p.y][p.x] != "V":
             self.say("Crafting requires the Cinderwatch workbench (stand on V).")
