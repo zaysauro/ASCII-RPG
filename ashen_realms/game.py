@@ -3,11 +3,12 @@ import os
 import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
-from .world import build_world, draw_world, can_walk
+from .world import build_world, draw_world, can_walk, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_damage
+from .items import ITEMS, item_data, roll_loot
 
 HELP = """
-W/A/S/D  Move       I  Inventory
+W/A/S/D  Move       I  Inventory / equip
 Q        Quest      C  Character
 H        Help       SAVE  Save game
 X        Quit
@@ -16,11 +17,11 @@ X        Quit
 class Game:
     def __init__(self):
         self.player = Player()
-        self.world = build_world()
+        self.worlds = {"ashenwood": build_world("ashenwood"), "blackfen": build_world("blackfen")}
         self.running = True
         self.messages = [
             "The old kingdom is ash. Something still moves beneath it.",
-            "A dying courier spoke of a relic lost in the eastern catacombs.",
+            "The keeper of Cinderwatch speaks of a relic in the eastern catacombs.",
         ]
         self.load_if_present()
 
@@ -36,6 +37,8 @@ class Game:
                     with open(SAVE_PATH, encoding="utf-8") as f:
                         data = json.load(f)
                     self.player = Player.from_dict(data["player"])
+                    if self.player.region not in self.worlds:
+                        self.player.region = "ashenwood"
                     self.say("Your journey continues.")
                 except (OSError, ValueError, KeyError, TypeError):
                     self.say("Save file could not be loaded; a new journey begins.")
@@ -47,75 +50,146 @@ class Game:
 
     def header(self):
         p = self.player
-        print("=" * 49)
-        print(f" {TITLE:^45}")
-        print("=" * 49)
-        print(f" {p.name:<18} LVL {p.level:<3} GOLD {p.gold}")
-        print(f" HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]  XP {p.xp}/{p.level*20}")
-        print("-" * 49)
+        print("=" * 55)
+        print(f" {TITLE:^51}")
+        print(f" {REGION_NAMES[p.region]:^51}")
+        print("=" * 55)
+        print(f" {p.name:<17} LVL {p.level:<3} GOLD {p.gold:<6} XP {p.xp}/{p.level*20}")
+        print(f" HP [{p.hp:>2}/{p.max_hp:<2}]  MP [{p.mp:>2}/{p.max_mp:<2}]  ATK {p.attack}  DEF {p.defense}")
+        print("-" * 55)
 
     def render(self):
         os.system("cls" if os.name == "nt" else "clear")
         self.header()
-        print(draw_world(self.world, self.player))
-        print("-" * 49)
-        print(" @ You  V Village  C Catacombs  S Shrine  T Trees")
-        print(" . Trail  # Boundary")
-        print("-" * 49)
+        print(draw_world(self.worlds[self.player.region], self.player))
+        print("-" * 55)
+        print(" @ You V Village C Catacombs S Shrine >/< Region gate")
+        print(" R Ranger  H Herbalist  T Trees  M Marsh  # Wall")
+        print("-" * 55)
         for msg in self.messages[-4:]:
             print(" " + msg)
-        print("-" * 49)
-        print(" [WASD] Move  [I] Inventory  [Q] Quest  [H] Help")
-        print(" [C] Character  [SAVE] Save  [X] Exit")
+        print("-" * 55)
+        print(" [WASD] Move [I] Inventory [Q] Quest [H] Help")
+        print(" [C] Character [SAVE] Save [X] Exit")
 
     def move(self, dx, dy):
         nx, ny = self.player.x + dx, self.player.y + dy
-        if not can_walk(self.world, nx, ny):
-            self.say("The black trees and broken stone block your way.")
+        grid = self.worlds[self.player.region]
+        if not can_walk(grid, nx, ny):
+            self.say("The terrain blocks your way.")
             return
         self.player.x, self.player.y = nx, ny
-        tile = self.world[ny][nx]
+        tile = grid[ny][nx]
         if tile == "V":
             self.village()
         elif tile == "C":
             self.catacombs()
         elif tile == "S":
             self.shrine()
-        elif random.random() < 0.19:
+        elif tile == ">":
+            self.change_region("blackfen")
+        elif tile == "<":
+            self.change_region("ashenwood")
+        elif tile == "R":
+            self.ranger()
+        elif tile == "H":
+            self.herbalist()
+        elif random.random() < (0.24 if self.player.region == "blackfen" else 0.19):
             self.encounter()
 
+    def change_region(self, region):
+        self.player.region = region
+        if region == "blackfen":
+            self.player.x, self.player.y = 3, 8
+            self.say("You cross into the Blackfen. The marsh exhales a poisonous mist.")
+        else:
+            self.player.x, self.player.y = 37, 8
+            self.say("The dead trees of Ashenwood rise ahead. Cinderwatch lies west.")
+
     def village(self):
-        self.say("You enter Cinderwatch, the last village beneath the grey sky.")
-        print("\nCINDERWATCH — A lantern burns above the inn.")
-        print("A) Buy a healing potion (8 gold)")
-        print("B) Speak to the keeper")
-        print("Enter to leave")
-        choice = input("> ").strip().lower()
-        if choice == "a":
-            if self.player.gold >= 8:
-                self.player.gold -= 8
-                self.player.potions += 1
-                self.say("Potion purchased.")
+        self.say("CINDERWATCH — the last lantern-lit settlement.")
+        while True:
+            print("\nCINDERWATCH MARKET")
+            print("1) Healing potion — 8 gold")
+            print("2) Iron longsword — 28 gold")
+            print("3) Leather armor — 24 gold")
+            print("4) Speak to the keeper")
+            print("Enter) Leave")
+            choice = input("> ").strip().lower()
+            if choice == "1":
+                self.buy_potion()
+            elif choice == "2":
+                self.buy_item("Iron longsword")
+            elif choice == "3":
+                self.buy_item("Leather armor")
+            elif choice == "4":
+                self.keeper_dialogue()
             else:
-                self.say("You do not have enough gold.")
-        elif choice == "b":
-            if not self.player.quest_taken:
-                print("\nKEEPER: The catacombs have awakened. Find the Ashen Relic.")
-                input("Press Enter...")
-                self.player.quest_taken = True
-                self.say("Quest accepted: The Ashen Relic.")
-            elif self.player.relic_found:
-                print("\nKEEPER: You brought it back. The old bells may ring again.")
-                print("Reward: 40 gold and 30 XP.")
-                input("Press Enter...")
-                self.player.gold += 40
-                for message in self.player.gain_xp(30):
-                    self.say(message)
-                self.player.relic_found = False
-                self.player.quest_taken = False
-                self.say("Quest completed. Cinderwatch remembers your name.")
-            else:
-                self.say("KEEPER: The relic lies somewhere in the catacombs.")
+                break
+
+    def buy_potion(self):
+        if self.player.gold >= 8:
+            self.player.gold -= 8
+            self.player.potions += 1
+            self.say("A red-glass potion is added to your pack.")
+        else:
+            self.say("You cannot afford that.")
+
+    def buy_item(self, name):
+        price = ITEMS[name]["price"]
+        if name in self.player.inventory or self.player.weapon == name or self.player.armor == name:
+            self.say("You already own this equipment.")
+        elif self.player.gold < price:
+            self.say("You cannot afford that.")
+        else:
+            self.player.gold -= price
+            self.player.inventory.append(name)
+            self.say(f"{name} added to your inventory. Equip it from Inventory.")
+
+    def keeper_dialogue(self):
+        if self.player.relic_found:
+            print("\nKEEPER: The Ashen Relic! You have returned a piece of our lost history.")
+            input("Press Enter...")
+            self.player.gold += 40
+            for msg in self.player.gain_xp(30):
+                self.say(msg)
+            self.player.relic_found = False
+            self.player.quest_taken = False
+            self.say("Quest completed: +40 gold and +30 XP.")
+        elif not self.player.quest_taken:
+            print("\nKEEPER: The catacombs have awakened. Find the Ashen Relic.")
+            input("Press Enter...")
+            self.player.quest_taken = True
+            self.say("Quest accepted: The Ashen Relic.")
+        else:
+            self.say("KEEPER: The relic lies beneath the old stones, east of here.")
+
+    def ranger(self):
+        self.say("RANGER: The fen gate is behind you. Nothing living should wander too deep.")
+        print("\nRANGER: The drowned sentinels guard the old causeway. Keep your blade ready.")
+        input("Press Enter...")
+
+    def herbalist(self):
+        p = self.player
+        if p.herbs_quest_done:
+            self.say("HERBALIST: The fen is quieter now. You have my thanks.")
+        elif not p.herbs_quest_taken:
+            print("\nHERBALIST: Three drowned sentinels have been stalking my gathering paths.")
+            print("Slay three creatures in the Blackfen and I will pay you.")
+            input("Accept the hunt? [y/N] ")
+            p.herbs_quest_taken = True
+            self.say("Side quest accepted: A Quieter Fen (defeat 3 Blackfen enemies).")
+        elif p.blackfen_kills >= 3:
+            print("\nHERBALIST: You did it. The paths may be safe again.")
+            input("Claim 50 gold and 40 XP. Press Enter...")
+            p.gold += 50
+            for msg in p.gain_xp(40):
+                self.say(msg)
+            p.herbs_quest_done = True
+            p.herbs_quest_taken = False
+            self.say("Side quest completed: +50 gold and +40 XP.")
+        else:
+            self.say(f"HERBALIST: {p.blackfen_kills}/3 creatures defeated. Keep the fen at bay.")
 
     def shrine(self):
         self.player.hp = self.player.max_hp
@@ -136,7 +210,7 @@ class Game:
             self.say("You found the ASHEN RELIC. Return it to the keeper.")
 
     def encounter(self, force=False):
-        enemy = random_enemy()
+        enemy = random_enemy(self.player.region)
         self.say(f"A {enemy.name} emerges from the mist!")
         while enemy.hp > 0 and self.player.hp > 0:
             self.render()
@@ -173,40 +247,77 @@ class Game:
         if self.player.hp <= 0:
             self.player.hp = max(1, self.player.max_hp // 2)
             self.player.gold = max(0, self.player.gold - 5)
+            self.player.region = "ashenwood"
             self.player.x, self.player.y = 5, 4
             self.say("You fall. Cinderwatch's healer drags you back. 5 gold lost.")
         else:
             self.say(f"{enemy.name} is slain. +{enemy.xp} XP, +{enemy.gold} gold.")
             self.player.gold += enemy.gold
-            for message in self.player.gain_xp(enemy.xp):
-                self.say(message)
+            for msg in self.player.gain_xp(enemy.xp):
+                self.say(msg)
+            if self.player.region == "blackfen" and self.player.herbs_quest_taken:
+                self.player.blackfen_kills += 1
+                self.say(f"Blackfen hunt: {self.player.blackfen_kills}/3.")
+            loot = roll_loot()
+            if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
+                self.player.inventory.append(loot)
+                self.say(f"LOOT: {loot} dropped. Check your inventory.")
+
+    def equip(self, name):
+        data = item_data(name)
+        if data["kind"] == "weapon":
+            old = item_data(self.player.weapon)
+            self.player.attack += data["attack"] - old["attack"]
+            self.player.weapon = name
+        elif data["kind"] == "armor":
+            old = item_data(self.player.armor)
+            self.player.defense += data["defense"] - old["defense"]
+            self.player.armor = name
+        else:
+            return False
+        self.player.inventory.remove(name)
+        self.say(f"Equipped {name}.")
+        return True
 
     def inventory(self):
         p = self.player
         print("\nINVENTORY")
-        print(f" Weapon: {p.weapon} (+{p.attack} ATK)")
-        print(f" Armor:  {p.armor} ({p.defense} DEF)")
-        print(f" Potions: {p.potions}")
-        print(f" Gold: {p.gold}")
+        print(f"Equipped weapon: {p.weapon} (+{item_data(p.weapon)['attack']} ATK)")
+        print(f"Equipped armor:  {p.armor} (+{item_data(p.armor)['defense']} DEF)")
+        print(f"Potions: {p.potions} | Gold: {p.gold}")
+        if not p.inventory:
+            print("No unequipped equipment.")
+        else:
+            for index, name in enumerate(p.inventory, 1):
+                data = item_data(name)
+                bonus = f"+{data['attack']} ATK" if data["kind"] == "weapon" else f"+{data['defense']} DEF"
+                print(f"{index}) {name} ({bonus})")
+            choice = input("Equip item number, or Enter to close: ").strip()
+            if choice.isdigit() and 1 <= int(choice) <= len(p.inventory):
+                self.equip(p.inventory[int(choice) - 1])
+                input("Press Enter...")
+                return
         input("\nPress Enter...")
 
     def character(self):
         p = self.player
         print("\nCHARACTER")
-        print(f" {p.name} — Level {p.level}")
-        print(f" HP {p.hp}/{p.max_hp} | MP {p.mp}/{p.max_mp}")
-        print(f" Attack {p.attack} | Defense {p.defense}")
-        print(f" XP {p.xp}/{p.level*20}")
+        print(f"{p.name} — Level {p.level} — {REGION_NAMES[p.region]}")
+        print(f"HP {p.hp}/{p.max_hp} | MP {p.mp}/{p.max_mp}")
+        print(f"Attack {p.attack} | Defense {p.defense}")
+        print(f"XP {p.xp}/{p.level*20} | Gold {p.gold}")
         input("\nPress Enter...")
 
     def quest(self):
-        if not self.player.quest_taken:
-            status = "No active quest. Speak to the keeper in Cinderwatch."
-        elif self.player.relic_found:
-            status = "THE ASHEN RELIC: Return the relic to the keeper in Cinderwatch."
+        p = self.player
+        print("\nQUEST LOG")
+        print("THE ASHEN RELIC: " + ("Return the relic to the keeper." if p.relic_found else "Find the relic in the catacombs." if p.quest_taken else "Speak to the Cinderwatch keeper."))
+        if p.herbs_quest_taken:
+            print(f"A QUIETER FEN: Defeat Blackfen enemies ({p.blackfen_kills}/3).")
+        elif p.herbs_quest_done:
+            print("A QUIETER FEN: Completed.")
         else:
-            status = "THE ASHEN RELIC: Search the catacombs east of the forest."
-        print("\nQUEST LOG\n" + status)
+            print("A QUIETER FEN: Find the herbalist in the Blackfen.")
         input("\nPress Enter...")
 
     def run(self):
