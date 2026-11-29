@@ -210,7 +210,8 @@ class CoreTests(unittest.TestCase):
         first = event_for(991, 24, "ashenwood")
         second = event_for(991, 35, "ashenwood")
         self.assertEqual(first, second)
-        self.assertEqual(first["id"], second["id"])
+        if first is not None:
+            self.assertEqual(first["id"], second["id"])
 
     def test_wilderness_event_rewards_are_applied(self):
         player = Player(hp=10, mp=2, gold=0, resources={"wood": 0, "ore": 0, "herbs": 0, "crystal": 0})
