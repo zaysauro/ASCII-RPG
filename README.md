@@ -1,7 +1,7 @@
 # ASHEN REALMS
 **A dark-fantasy open-world ASCII RPG for the terminal.**
 
-Explore the haunted frontier, visit Cinderwatch, descend into the catacombs, fight creatures, gain levels, and recover the Ashen Relic.
+Explore the haunted frontier, visit Cinderwatch, descend into the catacombs, cross into the Blackfen, fight creatures, collect equipment, and complete quests.
 
 ## Requirements
 - Python 3.10+
@@ -14,7 +14,7 @@ python3 main.py
 
 ## Controls
 - `W/A/S/D`: move
-- `I`: inventory
+- `I`: inventory and equip gear
 - `C`: character sheet
 - `Q`: quest log
 - `H`: help
@@ -23,15 +23,18 @@ python3 main.py
 
 ## World legend
 - `@` Player · `V` Cinderwatch · `C` Catacombs · `S` Shrine
-- `T` Impassable forest · `#` Boundary · `.` Trail
+- `>` / `<` Regional gates · `R` Ranger · `H` Herbalist
+- `T` Dark trees · `M` Marsh · `#` Boundary · `.` Trail
 
-## Features in v0.1.0
-- Forest map with landmarks and a connected exploration trail
-- Village hub, healing shrine, and catacombs
-- Turn-based combat with multiple enemy types
-- Potions, gold, XP, levels, and character stats
-- First quest: The Ashen Relic
-- JSON save/load
+## Features in v0.2.0
+- Two explorable regions: Ashenwood and the Blackfen
+- Regional gates and distinct enemy encounters
+- Cinderwatch market with healing potions and equipment
+- Equipment drops, inventory, and weapon/armor upgrades
+- Main quest: The Ashen Relic
+- Blackfen side quest: A Quieter Fen
+- Turn-based combat, XP, levels, gold, and healing shrine
+- JSON save/load with backward compatibility for v0.1 saves
 
 ## Project layout
 ```text
@@ -42,15 +45,19 @@ ashen_realms/
   entities.py
   world.py
   combat.py
+  items.py
   game.py
 tests/
   test_core.py
 ```
 
-Run tests: `python3 -m unittest discover -s tests`.
+## Tests
+```bash
+python3 -m unittest discover -s tests -v
+```
 
 ## Roadmap
-- [ ] 0.2: equipment drops, shops, NPC dialogue, map transitions
-- [ ] 0.3: multi-region world, dungeon rooms, boss encounters
-- [ ] 0.4: crafting, skills, magic, status effects
-- [ ] 0.5: richer saves, settings, expanded automated tests
+- [x] 0.2: second region, equipment drops, shop, NPCs, side quest
+- [ ] 0.3: multi-room dungeons, boss encounters, enemy AI
+- [ ] 0.4: classes, skills, magic, status effects, crafting
+- [ ] 0.5: world events, richer saves, settings, expanded content
