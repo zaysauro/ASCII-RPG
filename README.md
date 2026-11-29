@@ -26,6 +26,17 @@ python3 main.py
 - `>` / `<` Regional gates · `R` Ranger · `H` Herbalist
 - `T` Dark trees · `M` Marsh · `#` Boundary · `.` Trail
 
+## Screenshots
+
+![Ashenwood overworld](docs/screenshots/ashenwood.svg)
+
+![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
+
+## Features in v0.3.0
+- Multi-chamber Sunken Sepulchre dungeon
+- Unique Ashen Warden boss encounter with dedicated rewards
+- Dungeon completion guarantees the main-quest relic after defeating the boss
+
 ## Features in v0.2.0
 - Two explorable regions: Ashenwood and the Blackfen
 - Regional gates and distinct enemy encounters
@@ -58,6 +69,6 @@ python3 -m unittest discover -s tests -v
 
 ## Roadmap
 - [x] 0.2: second region, equipment drops, shop, NPCs, side quest
-- [ ] 0.3: multi-room dungeons, boss encounters, enemy AI
-- [ ] 0.4: classes, skills, magic, status effects, crafting
+- [x] 0.3: multi-room dungeon and boss encounter
+- [ ] 0.4: enemy AI, classes, skills, magic, status effects, crafting
 - [ ] 0.5: world events, richer saves, settings, expanded content

@@ -208,14 +208,23 @@ class Game:
         if self.player.relic_found:
             self.say("The empty plinth whispers in a language older than ash.")
             return
-        self.say("You descend into the catacombs...")
-        self.encounter(force=True)
-        if self.player.hp > 0 and random.random() < 0.65:
-            self.player.relic_found = True
-            self.say("You found the ASHEN RELIC. Return it to the keeper.")
 
-    def encounter(self, force=False):
-        enemy = random_enemy(self.player.region)
+        from .dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
+        self.say("THE SUNKEN SEPULCHRE — the stone seals behind you.")
+        for room in CATACOMB_ROOMS:
+            self.say(f"{room['name']}: {room['description']}")
+            self.encounter(force=True)
+            if self.player.hp <= 0:
+                return
+
+        self.say("A throne of fused bone stirs. THE ASHEN WARDEN rises.")
+        self.encounter(force=True, enemy_override=ASHEN_WARDEN())
+        if self.player.hp > 0:
+            self.player.relic_found = True
+            self.say("THE ASHEN RELIC is yours. Return to the keeper.")
+
+    def encounter(self, force=False, enemy_override=None):
+        enemy = enemy_override or random_enemy(self.player.region)
         self.say(f"A {enemy.name} emerges from the mist!")
         while enemy.hp > 0 and self.player.hp > 0:
             self.render()

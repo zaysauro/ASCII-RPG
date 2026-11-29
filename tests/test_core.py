@@ -3,6 +3,7 @@ from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
+from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
 
 class CoreTests(unittest.TestCase):
     def test_player_levels_up(self):
@@ -44,6 +45,18 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.region, "ashenwood")
         self.assertEqual(player.blackfen_kills, 0)
         self.assertEqual(player.inventory, [])
+
+    def test_catacombs_have_two_chambers_and_a_boss(self):
+        self.assertEqual(len(CATACOMB_ROOMS), 2)
+        boss = ASHEN_WARDEN()
+        self.assertEqual(boss.name, "ASHEN WARDEN")
+        self.assertGreater(boss.hp, 0)
+        self.assertEqual(boss.glyph, "W")
+
+    def test_boss_factory_returns_fresh_instances(self):
+        first, second = ASHEN_WARDEN(), ASHEN_WARDEN()
+        first.hp = 1
+        self.assertNotEqual(first.hp, second.hp)
 
 if __name__ == "__main__":
     unittest.main()
