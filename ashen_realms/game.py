@@ -408,10 +408,10 @@ class Game:
 
     def run(self):
         print(f"\n{TITLE}\nA kingdom buried in ash. A relic waiting in the dark.\n")
-        name = input("What is your name, wanderer? ").strip()
-        if name:
-            self.player.name = name[:18]
         if not self.loaded_save:
+            name = input("What is your name, wanderer? ").strip()
+            if name:
+                self.player.name = name[:18]
             self.choose_class()
         while self.running:
             self.render()
