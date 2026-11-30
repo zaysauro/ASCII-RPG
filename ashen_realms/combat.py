@@ -20,10 +20,34 @@ def random_enemy(region="ashenwood"):
     return Enemy(*random.choice(ENEMIES.get(region, ENEMIES["ashenwood"])))
 
 
+def equipment_crit_chance(player):
+    weapon = item_data(player.weapon)
+    chance = weapon.get("crit_chance", 0)
+    name = player.weapon.lower()
+    if player.class_name == "ranger" and "bow" in name:
+        chance += 0.05
+    elif player.class_name == "rogue" and ("blade" in name or "sabre" in name):
+        chance += 0.05
+    return min(0.5, chance)
+
+
+def equipment_damage_reduction(player):
+    reduction = item_data(player.armor).get("damage_reduction", 0)
+    if player.class_name == "warrior":
+        reduction += 0.05
+    return min(0.5, reduction)
+
+
+def equipment_mp_resistance(player):
+    resistance = item_data(player.armor).get("mp_resistance", 0)
+    if player.class_name == "mage":
+        resistance += 0.20
+    return min(0.75, resistance)
+
+
 def player_damage(player, enemy):
     damage = max(1, player.attack + random.randint(-2, 2) - enemy.defense)
-    weapon = item_data(player.weapon)
-    if random.random() < weapon.get("crit_chance", 0):
+    if random.random() < equipment_crit_chance(player):
         damage = max(1, int(damage * 1.5))
     if enemy.ai == "guarded" and random.random() < 0.25:
         damage = max(1, damage - 3)
@@ -101,11 +125,10 @@ def resolve_enemy_intent(player, enemy, intent, guarding=False):
     elif kind == "bash":
         bonus = 1
     raw = max(1, enemy.attack + random.randint(-1, 2) - defense + bonus)
-    armor = item_data(player.armor)
-    reduction = max(0.0, min(0.5, armor.get("damage_reduction", 0)))
+    reduction = equipment_damage_reduction(player)
     raw = max(1, int(raw * (1 - reduction))) if raw > 0 else 0
     if kind == "hex":
-        mp_drain = max(0, int(mp_drain * (1 - armor.get("mp_resistance", 0))))
+        mp_drain = max(0, int(mp_drain * (1 - equipment_mp_resistance(player))))
     if guarding:
         raw = max(0, raw // 3)
         mp_drain = (mp_drain + 1) // 2
