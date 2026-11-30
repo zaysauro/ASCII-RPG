@@ -46,9 +46,10 @@ python3 main.py
 
 ## Features in v0.12.0 (in progress)
 - Five equipment rarity tiers from Common to Legendary, shown directly in the inventory
-- Weapons can grant critical-hit chance; armor can grant percentage damage resistance and vitality bonuses
+- Weapons can grant critical-hit chance; armor can grant percentage damage resistance, curse resistance and vitality bonuses
+- Class affinities add distinct equipment synergies: Rangers with bows, Rogues with blades, Warriors with armor and Mages against curses
 - Equipment swaps apply only the difference between old and new bonuses, preserving missing HP/MP and returning replaced gear to the pack
-- Ashen Warden and Fen-Crowned Regent each award a guaranteed, unique signature equipment drop on defeat
+- Field enemies can drop additional uncommon and rare gear; Ashen Warden and Fen-Crowned Regent each award a guaranteed, unique signature equipment drop on defeat
 - Equipment bonuses are applied by the combat resolver and persist through the existing weapon/armor save fields
 - Tests cover rarity metadata, equipment swaps, passive combat effects, save round-trips and boss reward mapping
 
