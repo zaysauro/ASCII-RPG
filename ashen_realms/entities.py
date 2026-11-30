@@ -42,6 +42,9 @@ class Player:
     sepulchre_room_index: int = 0
     relics_owned: list = field(default_factory=list)
     equipped_relic: str = ""
+    equipment_upgrades: dict = field(default_factory=dict)
+    equipment_enchantments: dict = field(default_factory=dict)
+    unidentified_items: list = field(default_factory=list)
     reliquary_room_index: int = 0
     reliquary_key: bool = False
     reliquary_secret_found: bool = False
@@ -66,6 +69,7 @@ class Player:
             "ashwood_kills": 0, "wardens_quest_taken": False, "wardens_quest_done": False,
             "sepulchre_depth": 1, "sepulchre_room_index": 0,
             "relics_owned": [], "equipped_relic": "",
+            "equipment_upgrades": {}, "equipment_enchantments": {}, "unidentified_items": [],
             "reliquary_room_index": 0, "reliquary_key": False,
             "reliquary_secret_found": False, "reliquary_cleared": False,
         }
@@ -110,6 +114,28 @@ class Player:
         ))
         if not isinstance(values["equipped_relic"], str) or values["equipped_relic"] not in values["relics_owned"]:
             values["equipped_relic"] = ""
+        if not isinstance(values["equipment_upgrades"], dict):
+            values["equipment_upgrades"] = {}
+        else:
+            clean_upgrades = {}
+            for name, level in values["equipment_upgrades"].items():
+                try:
+                    clean_upgrades[name] = max(0, min(3, int(level)))
+                except (TypeError, ValueError):
+                    continue
+            values["equipment_upgrades"] = clean_upgrades
+        if not isinstance(values["equipment_enchantments"], dict):
+            values["equipment_enchantments"] = {}
+        else:
+            values["equipment_enchantments"] = {
+                name: enchant for name, enchant in values["equipment_enchantments"].items()
+                if isinstance(name, str) and enchant in ("keen", "warded", "arcane", "vital")
+            }
+        if not isinstance(values["unidentified_items"], list):
+            values["unidentified_items"] = []
+        values["unidentified_items"] = list(dict.fromkeys(
+            name for name in values["unidentified_items"] if isinstance(name, str)
+        ))
         try:
             values["reliquary_room_index"] = max(0, min(7, int(values.get("reliquary_room_index", 0))))
         except (TypeError, ValueError):
