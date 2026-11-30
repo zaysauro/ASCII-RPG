@@ -17,6 +17,21 @@ from ashen_realms.relics import RELICS, equip_relic, unequip_relic
 
 
 class CoreTests(unittest.TestCase):
+    def test_rare_wilderness_events_are_seeded_and_reward_materials(self):
+        rare = None
+        for tick in range(0, 18 * 2000, 18):
+            candidate = event_for(912, tick, "ashenwood")
+            if candidate and candidate.get("rarity") == "rare":
+                rare = candidate
+                break
+        self.assertIsNotNone(rare)
+        self.assertEqual(rare, event_for(912, tick, "ashenwood"))
+        self.assertTrue(rare["id"].startswith("ashenwood:"))
+        player = Player()
+        message = resolve_event(player, rare)
+        self.assertIn(rare["message"], message)
+        self.assertGreater(player.gold, 12)
+        self.assertGreater(player.resources.get("crystal", 0) + player.resources.get("ore", 0), 0)
     def test_player_levels_up(self):
         player = Player()
         self.assertTrue(player.gain_xp(20))
