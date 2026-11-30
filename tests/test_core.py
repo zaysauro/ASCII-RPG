@@ -560,13 +560,14 @@ class CoreTests(unittest.TestCase):
 
     def test_vital_enchantment_adds_hp_and_survives_equipment_swap(self):
         from unittest.mock import patch
-        player = Player(inventory=["Leather armor"], resources={"wood": 0, "ore": 0, "herbs": 2, "crystal": 3})
+        player = Player(inventory=["Leather armor", "Ashguard mail"], resources={"wood": 0, "ore": 0, "herbs": 2, "crystal": 3})
         with patch("ashen_realms.items.random.choice", return_value="vital"):
             success, _ = enchant_item(player, "Leather armor")
         self.assertTrue(success)
         equip_item(player, "Leather armor")
         self.assertEqual(player.max_hp, 33)
-        equip_item(player, "Ashguard mail") if "Ashguard mail" in player.inventory else None
+        success, _ = equip_item(player, "Ashguard mail")
+        self.assertTrue(success)
         self.assertEqual(player.max_hp, 30)
 
     def test_identification_consumes_materials_and_blocks_unknown_equipment(self):
