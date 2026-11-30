@@ -36,12 +36,22 @@ def item_data(name):
     return ITEMS.get(name, STARTING_GEAR.get(name, {"kind": "misc", "attack": 0, "defense": 0, "price": 0, "rarity": "common"}))
 
 
+def equipment_upgrade_bonus(player, name, stat):
+    data = item_data(name)
+    if stat not in ("attack", "defense"):
+        return 0
+    applies = (stat == "attack" and data["kind"] == "weapon") or (stat == "defense" and data["kind"] == "armor")
+    return player.equipment_upgrades.get(name, 0) if applies else 0
+
+
 def apply_item_delta(player, old_name, new_name):
     """Swap one equipped item and apply only the difference in its bonuses."""
     old = item_data(old_name)
     new = item_data(new_name)
     for stat in ("attack", "defense", "max_hp", "max_mp"):
-        delta = int(new.get(stat, 0)) - int(old.get(stat, 0))
+        old_value = int(old.get(stat, 0)) + equipment_upgrade_bonus(player, old_name, stat)
+        new_value = int(new.get(stat, 0)) + equipment_upgrade_bonus(player, new_name, stat)
+        delta = new_value - old_value
         if stat in ("max_hp", "max_mp"):
             current = "hp" if stat == "max_hp" else "mp"
             setattr(player, stat, max(1 if stat == "max_hp" else 0, getattr(player, stat) + delta))
@@ -50,10 +60,72 @@ def apply_item_delta(player, old_name, new_name):
             setattr(player, stat, getattr(player, stat) + delta)
 
 
+def _owns_or_equips(player, name):
+    return name in player.inventory or name in (player.weapon, player.armor)
+
+
+def identify_item(player, name):
+    if name not in player.unidentified_items or name not in player.inventory:
+        return False, "That item does not need identification."
+    if player.resources.get("crystal", 0) < 1 or player.resources.get("herbs", 0) < 1:
+        return False, "Identification requires 1 crystal and 1 herb."
+    player.resources["crystal"] -= 1
+    player.resources["herbs"] -= 1
+    player.unidentified_items.remove(name)
+    return True, f"Identified: {name}."
+
+
+def forge_upgrade(player, name):
+    if not _owns_or_equips(player, name) or item_data(name)["kind"] not in ("weapon", "armor"):
+        return False, "You do not own that piece of equipment."
+    level = player.equipment_upgrades.get(name, 0)
+    if level >= 3:
+        return False, "This equipment has reached its maximum forge level."
+    ore_cost = 2 + level * 2
+    crystal_cost = 1 + level
+    if player.resources.get("ore", 0) < ore_cost or player.resources.get("crystal", 0) < crystal_cost:
+        return False, f"Forging requires {ore_cost} ore and {crystal_cost} crystal."
+    player.resources["ore"] -= ore_cost
+    player.resources["crystal"] -= crystal_cost
+    player.equipment_upgrades[name] = level + 1
+    if name == player.weapon:
+        player.attack += 1
+    elif name == player.armor:
+        player.defense += 1
+    return True, f"{name} forged to +{level + 1}."
+
+
+ENCHANTMENTS = {
+    "keen": {"name": "Keen", "description": "+5% critical chance"},
+    "warded": {"name": "Warded", "description": "+5% damage resistance"},
+    "arcane": {"name": "Arcane", "description": "+10% curse resistance"},
+    "vital": {"name": "Vital", "description": "+3 max HP"},
+}
+
+
+def enchant_item(player, name):
+    if not _owns_or_equips(player, name) or item_data(name)["kind"] not in ("weapon", "armor"):
+        return False, "You do not own that piece of equipment."
+    if name in player.equipment_enchantments:
+        return False, "This equipment is already enchanted."
+    if player.resources.get("crystal", 0) < 2 or player.resources.get("herbs", 0) < 1:
+        return False, "Enchanting requires 2 crystals and 1 herb."
+    player.resources["crystal"] -= 2
+    player.resources["herbs"] -= 1
+    affix = random.choice(list(ENCHANTMENTS))
+    player.equipment_enchantments[name] = affix
+    if affix == "vital" and name == player.armor:
+        player.max_hp += 3
+        player.hp = min(player.max_hp, player.hp + 3)
+    return True, f"{name} gained the {ENCHANTMENTS[affix]['name']} enchantment."
+
+
 def equip_item(player, name):
     """Equip an owned weapon or armor item, preserving current HP/MP deficits."""
     if name not in player.inventory:
         return False, "That item is not in your inventory."
+    if name in player.unidentified_items:
+        return False, "Identify this find at a workbench before equipping it."
     data = item_data(name)
     if data["kind"] == "weapon":
         slot = "weapon"
