@@ -15,7 +15,7 @@ from .merchants import merchant_for
 from .npcs import npc_schedule, rumor_for
 from .factions import FACTIONS, change_reputation, reputation_value, standing_for, shop_discount
 from .relics import RELICS, equip_relic, unequip_relic
-from .blackfen_dungeon import generate_reliquary, reliquary_enemy
+from .blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -485,6 +485,8 @@ class Game:
             return
         rooms = generate_reliquary(p.world_seed)
         self.say("THE BLACKFEN RELIQUARY — the drowned door closes behind you.")
+        print("\\n" + render_reliquary_map(rooms))
+        print("E Entrance  ! Sentinel  K Thorn Key  ? Secret  ^ Trap  M Miniboss  L Locked Gate  C Regent")
         self.save(announce=False)
         while p.reliquary_room_index < len(rooms) - 1:
             room = rooms[p.reliquary_room_index]
