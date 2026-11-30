@@ -469,6 +469,17 @@ class Game:
                     reward = f"The coffer yields {room['gold'] * depth} gold"
                     if room["potions"]:
                         reward += " and a healing potion"
+                    if room.get("treasure"):
+                        treasure_item = room["treasure_item"]
+                        if treasure_item not in p.inventory and treasure_item not in (p.weapon, p.armor):
+                            p.inventory.append(treasure_item)
+                            reward += f"; a royal cache reveals {treasure_item}"
+                        else:
+                            p.resources["ore"] = p.resources.get("ore", 0) + 2
+                            reward += "; the duplicate royal relic is exchanged for 2 ore"
+                        crystals = room["bonus_crystal"]
+                        p.resources["crystal"] = p.resources.get("crystal", 0) + crystals
+                        reward += f" and {crystals} crystal"
                     relic_id = ("emberheart", "fenwhisper", "warden_sigil")[depth - 1]
                     if relic_id not in p.relics_owned:
                         p.relics_owned.append(relic_id)
