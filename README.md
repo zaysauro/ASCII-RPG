@@ -26,6 +26,7 @@ python3 main.py
 - `F`: inspect faction standings and reputation benefits
 - `H`: help
 - `X`: exit
+- Combat-only: `A` attack, `S` skill, `P` potion, `G` guard, `R` run
 
 ## World legend
 - `@` Player · `V` Cinderwatch · `C` Catacombs · `S` Shrine · `D` Blackfen Reliquary
@@ -42,6 +43,13 @@ python3 main.py
 ![Ashenwood fog-of-war gameplay capture, world seed 912](docs/screenshots/ashenwood.svg)
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
+
+## Features in v0.11.0 (in progress)
+- Combat telegraphs enemy intent before each enemy turn, exposing special attacks before they resolve
+- Boss-specific attack cycles for the Fen-Crowned Regent and Ashen Warden; the Mired Knight uses an elite pattern
+- Contextual Guard action reduces incoming HP damage and mana drain, rewarding timing instead of trading attacks
+- Distinct enemy intents include lunges, feints, curses, shield bashes, crushing blows, tidal sweeps and gravebrand strikes
+- Combat tests cover boss patterns, intent progression and guard mitigation
 
 ## Features in v0.10.0 (in progress)
 - Separate Blackfen Reliquary dungeon reached from the D landmark in the Blackfen
@@ -169,4 +177,4 @@ python3 -m unittest discover -s tests -v
 - [x] 0.7: regional environment, weather and persistent wilderness events
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
 - [x] 0.9 foundation: daily NPC schedules and time-aware dialogue
-- [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [ ] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward
+- [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [x] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward\n- [ ] 0.11: telegraphed enemy attacks, boss patterns and defensive combat
