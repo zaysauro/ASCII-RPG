@@ -2,7 +2,7 @@ import unittest
 from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage, enemy_intent, resolve_enemy_intent, equipment_crit_chance, equipment_damage_reduction, equipment_mp_resistance
-from ashen_realms.items import item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
+from ashen_realms.items import item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS, identify_item, forge_upgrade, enchant_item, equipment_set_bonus, equipment_enchantment_bonus
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
 from ashen_realms.blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
@@ -527,6 +527,73 @@ class CoreTests(unittest.TestCase):
         from unittest.mock import patch
         with patch("ashen_realms.items.random.random", return_value=0.0), patch("ashen_realms.items.random.choices", return_value=["Fenfang blade"]):
             self.assertEqual(roll_loot(), "Fenfang blade")
+
+    def test_equipment_set_bonuses_require_both_matching_pieces(self):
+        scout = Player(weapon="Ashwood bow", armor="Fenweave vest")
+        warden = Player(weapon="Ashwarden greatsword", armor="Warden plate")
+        partial = Player(weapon="Ashwood bow", armor="Tattered coat")
+        self.assertEqual(equipment_set_bonus(scout)["name"], "Frontier Scout")
+        self.assertEqual(equipment_set_bonus(warden)["attack"], 2)
+        self.assertEqual(equipment_set_bonus(partial), {})
+
+    def test_forge_upgrades_equipped_gear_and_consumes_scaled_materials(self):
+        player = Player(inventory=["Moonsteel blade"], resources={"wood": 0, "ore": 10, "herbs": 0, "crystal": 5})
+        equip_item(player, "Moonsteel blade")
+        self.assertEqual(player.attack, 11)
+        success, _ = forge_upgrade(player, "Moonsteel blade")
+        self.assertTrue(success)
+        self.assertEqual(player.attack, 12)
+        self.assertEqual(player.equipment_upgrades["Moonsteel blade"], 1)
+        self.assertEqual(player.resources["ore"], 8)
+        self.assertEqual(player.resources["crystal"], 4)
+
+    def test_enchantment_affixes_apply_and_persist(self):
+        from unittest.mock import patch
+        player = Player(inventory=["Ashguard mail"], resources={"wood": 0, "ore": 0, "herbs": 3, "crystal": 4})
+        equip_item(player, "Ashguard mail")
+        with patch("ashen_realms.items.random.choice", return_value="warded"):
+            success, _ = enchant_item(player, "Ashguard mail")
+        self.assertTrue(success)
+        self.assertAlmostEqual(equipment_enchantment_bonus(player, "armor", "damage_reduction"), 0.05)
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.equipment_enchantments["Ashguard mail"], "warded")
+
+    def test_vital_enchantment_adds_hp_and_survives_equipment_swap(self):
+        from unittest.mock import patch
+        player = Player(inventory=["Leather armor"], resources={"wood": 0, "ore": 0, "herbs": 2, "crystal": 3})
+        with patch("ashen_realms.items.random.choice", return_value="vital"):
+            success, _ = enchant_item(player, "Leather armor")
+        self.assertTrue(success)
+        equip_item(player, "Leather armor")
+        self.assertEqual(player.max_hp, 33)
+        equip_item(player, "Ashguard mail") if "Ashguard mail" in player.inventory else None
+        self.assertEqual(player.max_hp, 30)
+
+    def test_identification_consumes_materials_and_blocks_unknown_equipment(self):
+        player = Player(inventory=["Fenfang blade"], unidentified_items=["Fenfang blade"], resources={"wood": 0, "ore": 0, "herbs": 1, "crystal": 1})
+        success, message = equip_item(player, "Fenfang blade")
+        self.assertFalse(success)
+        self.assertIn("Identify", message)
+        success, _ = identify_item(player, "Fenfang blade")
+        self.assertTrue(success)
+        self.assertNotIn("Fenfang blade", player.unidentified_items)
+        self.assertEqual(player.resources["crystal"], 0)
+        self.assertTrue(equip_item(player, "Fenfang blade")[0])
+
+    def test_equipment_progression_save_migration_and_validation(self):
+        player = Player.from_dict({
+            "equipment_upgrades": {"Moonsteel blade": 9, "bad": "invalid"},
+            "equipment_enchantments": {"Moonsteel blade": "keen", "bad": "exploit"},
+            "unidentified_items": ["Fenfang blade", "Fenfang blade", 12],
+        })
+        self.assertEqual(player.equipment_upgrades["Moonsteel blade"], 3)
+        self.assertNotIn("bad", player.equipment_upgrades)
+        self.assertEqual(player.equipment_enchantments, {"Moonsteel blade": "keen"})
+        self.assertEqual(player.unidentified_items, ["Fenfang blade"])
+        legacy = Player.from_dict({"name": "Old save"})
+        self.assertEqual(legacy.equipment_upgrades, {})
+        self.assertEqual(legacy.equipment_enchantments, {})
+        self.assertEqual(legacy.unidentified_items, [])
 
     def test_bosses_have_unique_signature_equipment_drops(self):
         self.assertEqual(boss_drop("ASHEN WARDEN"), "Ashwarden greatsword")
