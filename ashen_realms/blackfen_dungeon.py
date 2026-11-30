@@ -51,5 +51,5 @@ def reliquary_enemy(kind):
     if kind not in profiles:
         raise ValueError("Unknown Reliquary enemy: " + str(kind))
     name,hp,attack,defense,xp,gold,glyph = profiles[kind]
-    ai = "guarded" if kind == "miniboss" else "tactical"
+    ai = {"miniboss": "elite", "boss": "boss"}.get(kind, "tactical")
     return Enemy(name,hp,attack,defense,xp,gold,glyph=glyph,ai=ai)
