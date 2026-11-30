@@ -441,9 +441,9 @@ class Game:
                     self.say(f"The trap snaps shut. You lose {damage} HP.")
                 elif room["kind"] == "lore":
                     self.say("The inscription reads: 'Only ash remembers the shape of a king.'")
-                input("Press Enter to continue...")
                 p.sepulchre_room_index += 1
                 self.save(announce=False)
+                input("Press Enter to continue...")
 
             final_room = rooms[-1]
             self.say(f"{final_room['name']}: {final_room['description']}")
