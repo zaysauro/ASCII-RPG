@@ -18,6 +18,8 @@ ITEMS = {
     "Patched hide": {"kind": "armor", "attack": 0, "defense": 1, "price": 10, "rarity": "common"},
     "Reedscale mail": {"kind": "armor", "attack": 0, "defense": 2, "price": 0, "rarity": "rare", "max_hp": 4, "damage_reduction": 0.04},
     "Regent mantle": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "legendary", "max_mp": 6, "damage_reduction": 0.08, "mp_resistance": 0.15},
+    "Heartwood Longbow": {"kind": "weapon", "attack": 7, "defense": 0, "price": 0, "rarity": "legendary", "crit_chance": 0.15},
+    "Mirebound Bulwark": {"kind": "armor", "attack": 0, "defense": 7, "price": 0, "rarity": "legendary", "max_hp": 8, "damage_reduction": 0.10},
 }
 STARTING_GEAR = {
     "Rusty sword": {"kind": "weapon", "attack": 0, "defense": 0, "price": 0, "rarity": "common"},
@@ -210,4 +212,8 @@ def boss_drop(enemy_name):
         return "Ashwarden greatsword"
     if "fen-crowned regent" in name:
         return "Regent mantle"
+    if "heartwood stag" in name:
+        return "Heartwood Longbow"
+    if "mirebound colossus" in name:
+        return "Mirebound Bulwark"
     return None
