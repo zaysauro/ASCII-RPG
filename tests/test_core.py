@@ -2,7 +2,7 @@ import unittest
 from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage, enemy_intent, resolve_enemy_intent
-from ashen_realms.items import item_data, roll_loot
+from ashen_realms.items import item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
 from ashen_realms.blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
@@ -444,6 +444,70 @@ class CoreTests(unittest.TestCase):
         resolve_enemy_intent(Player(), enemy, "oathbreaker")
         self.assertEqual(enemy.combat_turn, 1)
         self.assertEqual(enemy_intent(enemy)["kind"], "bash")
+
+
+    def test_equipment_rarity_catalogue_and_passive_metadata(self):
+        self.assertEqual(item_data("Ashwarden greatsword")["rarity"], "legendary")
+        self.assertEqual(item_data("Regent mantle")["max_mp"], 6)
+        self.assertEqual(item_data("Moonsteel blade")["crit_chance"], 0.08)
+        self.assertEqual(item_data("Ashguard mail")["damage_reduction"], 0.05)
+        self.assertEqual(RARITY_LABELS["legendary"], "LEGENDARY")
+
+    def test_equipping_and_swapping_weapon_preserves_old_gear(self):
+        player = Player(inventory=["Moonsteel blade", "Fen-forged blade"])
+        success, _ = equip_item(player, "Moonsteel blade")
+        self.assertTrue(success)
+        self.assertEqual(player.weapon, "Moonsteel blade")
+        self.assertEqual(player.attack, 11)
+        success, _ = equip_item(player, "Fen-forged blade")
+        self.assertTrue(success)
+        self.assertEqual(player.weapon, "Fen-forged blade")
+        self.assertEqual(player.attack, 11)
+        self.assertIn("Moonsteel blade", player.inventory)
+
+    def test_armor_bonuses_change_max_hp_without_healing_missing_health(self):
+        player = Player(hp=20, max_hp=30, inventory=["Reedscale mail"])
+        success, _ = equip_item(player, "Reedscale mail")
+        self.assertTrue(success)
+        self.assertEqual(player.max_hp, 34)
+        self.assertEqual(player.hp, 20)
+        self.assertEqual(player.defense, 4)
+        success, _ = equip_item(player, "Tattered coat") if "Tattered coat" in player.inventory else (False, "")
+        self.assertFalse(success)
+
+    def test_equipment_state_round_trips_through_legacy_player_save(self):
+        player = Player(inventory=["Regent mantle"])
+        equip_item(player, "Regent mantle")
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.armor, "Regent mantle")
+        self.assertEqual(restored.max_mp, 14)
+        legacy = Player.from_dict({"name": "Legacy equipment"})
+        self.assertEqual(legacy.weapon, "Rusty sword")
+        self.assertEqual(legacy.armor, "Tattered coat")
+
+    def test_weapon_critical_and_armor_resistance_passives_apply_in_combat(self):
+        from unittest.mock import patch
+        from ashen_realms.combat import resolve_enemy_intent
+        player = Player(inventory=["Moonsteel blade"])
+        equip_item(player, "Moonsteel blade")
+        enemy = Enemy("Training shade", 20, 10, 0, 1, 1)
+        with patch("ashen_realms.combat.random.random", return_value=0.0), patch("ashen_realms.combat.random.randint", return_value=0):
+            critical = player_damage(player, enemy)
+        self.assertGreaterEqual(critical, 16)
+
+        armored = Player(inventory=["Ashguard mail"])
+        equip_item(armored, "Ashguard mail")
+        unarmored = Player()
+        with patch("ashen_realms.combat.random.randint", return_value=0):
+            raw_damage, _, _ = resolve_enemy_intent(unarmored, enemy, "attack")
+        with patch("ashen_realms.combat.random.randint", return_value=0):
+            reduced_damage, _, _ = resolve_enemy_intent(armored, enemy, "attack")
+        self.assertLess(reduced_damage, raw_damage)
+
+    def test_bosses_have_unique_signature_equipment_drops(self):
+        self.assertEqual(boss_drop("ASHEN WARDEN"), "Ashwarden greatsword")
+        self.assertEqual(boss_drop("FEN-CROWNED REGENT"), "Regent mantle")
+        self.assertIsNone(boss_drop("Fen stalker"))
 
 if __name__ == "__main__":
     unittest.main()
