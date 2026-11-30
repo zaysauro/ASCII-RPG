@@ -132,4 +132,5 @@ python3 -m unittest discover -s tests -v
 - [x] 0.6: gathering, resource persistence and crafting recipes
 - [x] 0.7: regional environment, weather and persistent wilderness events
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
-- [ ] 0.9: NPC schedules, factions, reputation and procedural dungeons
+- [x] 0.9 foundation: daily NPC schedules and time-aware dialogue
+- [ ] 0.9 expansion: factions, reputation and procedural dungeons
