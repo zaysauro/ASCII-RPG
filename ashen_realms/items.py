@@ -7,9 +7,9 @@ ITEMS = {
     "Ranger's bow": {"kind": "weapon", "attack": 4, "defense": 0, "price": 45, "rarity": "uncommon", "crit_chance": 0.05},
     "Leather armor": {"kind": "armor", "attack": 0, "defense": 2, "price": 24, "rarity": "common"},
     "Ashguard mail": {"kind": "armor", "attack": 0, "defense": 4, "price": 58, "rarity": "rare", "damage_reduction": 0.05},
-    "Warden plate": {"kind": "armor", "attack": 0, "defense": 6, "price": 90, "rarity": "epic", "max_hp": 5, "damage_reduction": 0.08},
+    "Warden plate": {"kind": "armor", "attack": 0, "defense": 6, "price": 90, "rarity": "epic", "damage_reduction": 0.08},
     "Ashwood bow": {"kind": "weapon", "attack": 3, "defense": 0, "price": 0, "rarity": "common"},
-    "Fenweave vest": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "uncommon"},
+    "Fenweave vest": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "uncommon", "mp_resistance": 0.25},
     "Fen-forged blade": {"kind": "weapon", "attack": 5, "defense": 0, "price": 0, "rarity": "rare", "crit_chance": 0.06},
     "Rusted sabre": {"kind": "weapon", "attack": 1, "defense": 0, "price": 12, "rarity": "common"},
     "Fenfang blade": {"kind": "weapon", "attack": 3, "defense": 1, "price": 0, "rarity": "rare", "crit_chance": 0.10},
@@ -18,7 +18,7 @@ ITEMS = {
     "Patched hide": {"kind": "armor", "attack": 0, "defense": 1, "price": 10, "rarity": "common"},
     "Reedscale mail": {"kind": "armor", "attack": 0, "defense": 2, "price": 0, "rarity": "rare", "max_hp": 4, "damage_reduction": 0.04},
     "Warden plate (relic-forged)": {"kind": "armor", "attack": 0, "defense": 4, "price": 0, "rarity": "epic", "max_hp": 3, "damage_reduction": 0.06},
-    "Regent mantle": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "legendary", "max_mp": 6, "damage_reduction": 0.08},
+    "Regent mantle": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "legendary", "max_mp": 6, "damage_reduction": 0.08, "mp_resistance": 0.15},
 }
 STARTING_GEAR = {
     "Rusty sword": {"kind": "weapon", "attack": 0, "defense": 0, "price": 0, "rarity": "common"},
@@ -74,7 +74,13 @@ def equip_item(player, name):
 def roll_loot():
     if random.random() > 0.38:
         return None
-    return random.choice(["Iron longsword", "Leather armor", "Ranger's bow", "Ashguard mail"])
+    pool = [
+        "Iron longsword", "Leather armor", "Ranger's bow", "Ashguard mail",
+        "Rusted sabre", "Patched hide", "Fenfang blade", "Reedscale mail",
+        "Cinderstaff",
+    ]
+    weights = [18, 18, 15, 15, 10, 10, 6, 6, 2]
+    return random.choices(pool, weights=weights, k=1)[0]
 
 
 def boss_drop(enemy_name):
