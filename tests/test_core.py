@@ -76,11 +76,27 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(len(rooms), 7)
         self.assertEqual(rooms[0]["kind"], "entrance")
         self.assertEqual(rooms[-1]["kind"], "boss")
+        self.assertEqual(generate_sepulchre(77, depth=1)[-1]["kind"], "stairs")
+        self.assertEqual(generate_sepulchre(77, depth=2)[-1]["kind"], "stairs")
         self.assertEqual(sum(room["kind"] == "battle" for room in rooms), 2)
 
     def test_procedural_dungeon_contains_varied_encounters(self):
         kinds = {room["kind"] for room in generate_sepulchre(123)}
         self.assertTrue({"battle", "cache", "trap", "lore"} <= kinds)
+
+    def test_dungeon_depths_have_distinct_seeded_layouts(self):
+        self.assertNotEqual(generate_sepulchre(44, depth=1), generate_sepulchre(44, depth=2))
+        self.assertEqual(generate_sepulchre(44, depth=2), generate_sepulchre(44, depth=2))
+
+    def test_legacy_save_gets_dungeon_progress_defaults(self):
+        player = Player.from_dict({"name": "Old Wanderer"})
+        self.assertEqual(player.sepulchre_depth, 1)
+        self.assertEqual(player.sepulchre_room_index, 0)
+
+    def test_dungeon_progress_is_clamped_when_loading_save(self):
+        player = Player.from_dict({"sepulchre_depth": 99, "sepulchre_room_index": -8})
+        self.assertEqual(player.sepulchre_depth, 3)
+        self.assertEqual(player.sepulchre_room_index, 0)
 
     def test_dungeon_map_displays_route_markers(self):
         rendered = render_sepulchre_map(generate_sepulchre(912))
