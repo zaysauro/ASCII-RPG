@@ -51,8 +51,35 @@ def equipment_mp_resistance(player):
     return min(0.75, resistance)
 
 
+ELEMENTAL_PROFILES = {
+    "ashen wolf": {"weak": ("flame",), "resist": ("frost",)},
+    "grave robber": {"weak": ("storm",), "resist": ()},
+    "hollow knight": {"weak": ("storm",), "resist": ("flame",)},
+    "fen stalker": {"weak": ("frost",), "resist": ("venom",)},
+    "bog wraith": {"weak": ("flame",), "resist": ("venom",)},
+    "drowned sentinel": {"weak": ("storm",), "resist": ("frost",)},
+    "ashen warden": {"weak": ("storm",), "resist": ("flame",)},
+    "fen-crowned regent": {"weak": ("flame",), "resist": ("frost",)},
+}
+
+
+def enemy_element_profile(enemy):
+    name = enemy.name.lower()
+    for known, profile in ELEMENTAL_PROFILES.items():
+        if known in name:
+            return profile
+    return {"weak": (), "resist": ()}
+
+
 def player_damage(player, enemy):
     damage = max(1, player.attack + equipment_set_bonus(player).get("attack", 0) + random.randint(-2, 2) - enemy.defense)
+    element = player.equipment_enchantments.get(player.weapon)
+    profile = enemy_element_profile(enemy)
+    if element in ("flame", "frost", "storm", "venom"):
+        if element in profile["weak"]:
+            damage = max(1, int(damage * 1.5))
+        elif element in profile["resist"]:
+            damage = max(1, int(damage * 0.5))
     if random.random() < equipment_crit_chance(player):
         damage = max(1, int(damage * 1.5))
     if enemy.ai == "guarded" and random.random() < 0.25:
