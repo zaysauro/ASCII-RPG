@@ -1,7 +1,7 @@
 import unittest
 from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
-from ashen_realms.combat import player_damage, enemy_damage, enemy_intent, resolve_enemy_intent
+from ashen_realms.combat import player_damage, enemy_damage, enemy_intent, resolve_enemy_intent, equipment_crit_chance, equipment_damage_reduction, equipment_mp_resistance
 from ashen_realms.items import item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
 from ashen_realms.blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
@@ -502,6 +502,16 @@ class CoreTests(unittest.TestCase):
         with patch("ashen_realms.combat.random.randint", return_value=0):
             reduced_damage, _, _ = resolve_enemy_intent(armored, enemy, "attack")
         self.assertLess(reduced_damage, raw_damage)
+
+    def test_class_equipment_affinities_are_distinct_and_bounded(self):
+        ranger = Player(class_name="ranger", weapon="Ranger's bow")
+        rogue = Player(class_name="rogue", weapon="Fenfang blade")
+        warrior = Player(class_name="warrior")
+        mage = Player(class_name="mage")
+        self.assertAlmostEqual(equipment_crit_chance(ranger), 0.10)
+        self.assertAlmostEqual(equipment_crit_chance(rogue), 0.15)
+        self.assertAlmostEqual(equipment_damage_reduction(warrior), 0.05)
+        self.assertAlmostEqual(equipment_mp_resistance(mage), 0.20)
 
     def test_armor_curse_resistance_reduces_mana_drain(self):
         from unittest.mock import patch
