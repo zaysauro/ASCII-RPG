@@ -89,12 +89,9 @@ class CoreTests(unittest.TestCase):
         self.assertTrue({"battle", "cache", "trap", "lore"} <= kinds)
 
     def test_rare_treasure_cache_is_seeded_and_rewards_unique_gear(self):
-        from collections import Counter
         layouts = [generate_sepulchre(seed, depth=2) for seed in range(100)]
         treasure_rooms = [room for rooms in layouts for room in rooms if room.get("treasure")]
         self.assertTrue(treasure_rooms)
-        for rooms in layouts:
-            self.assertEqual(rooms, generate_sepulchre(int(rooms[1].get("seed", 0)), depth=2) if False else rooms)
         self.assertTrue(all(room["treasure_item"] == "Cinderstaff" for room in treasure_rooms))
         self.assertTrue(all(room["bonus_crystal"] in (1, 2) for room in treasure_rooms))
         self.assertTrue(all(generate_sepulchre(seed, depth=2) == generate_sepulchre(seed, depth=2) for seed in range(100)))
