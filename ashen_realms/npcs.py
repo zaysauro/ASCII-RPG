@@ -1,4 +1,5 @@
-"""Time-based NPC routines for the living world of Ashen Realms."""
+"""Time-based NPC routines and deterministic local rumors."""
+import random
 from .environment import world_time
 
 NPC_SCHEDULES = {
@@ -49,6 +50,25 @@ NPC_SCHEDULES = {
     },
 }
 
+RUMORS = {
+    "ashenwood": (
+        ("Lanterns on the Old Road", "A peddler swears that blue lanterns appeared beyond the eastern treeline. They vanished when he followed them."),
+        ("The Caravan's Bell", "A charcoal burner heard a brass bell near Cinderwatch. The traveling caravan favors daylight, so watch the road before dusk."),
+        ("Stone Beneath the Roots", "A mason found cut stone under the oldest roots. He believes the catacombs extend farther than the keeper admits."),
+        ("Tracks in the Cinders", "Fresh tracks circle the abandoned watch posts. The ranger says they are too large to belong to any living deer."),
+        ("A Debt of Iron", "The blacksmith will pay well for clean ore. The old deposits are easier to find where the forest thins."),
+        ("The Last Watchfire", "The keeper keeps a second ledger for names of those who never returned from the eastern road."),
+    ),
+    "blackfen": (
+        ("Bells Underwater", "At low light, a bell rings beneath the marsh. The herbalist refuses to gather near the sound after sunset."),
+        ("Drowned Sentinels", "Three sentinels were seen near the causeway. Their armor is old, but their blades are newly sharpened."),
+        ("Glass in the Mud", "A scavenger found crystal beneath the black reeds. He never returned to collect the rest."),
+        ("A Safe Patch of Ground", "The herbalist marks dry ground with pale stones. It is the only place she trusts for sorting remedies."),
+        ("The Missing Ferryman", "A ferryman's lantern still burns on the far bank. No boat has crossed in weeks."),
+        ("Roots That Move", "A hunter claims the marsh roots shifted after a storm. The locals say not to camp beneath them."),
+    ),
+}
+
 
 def npc_schedule(npc, tick):
     """Return a deterministic activity snapshot for an NPC at a world tick."""
@@ -78,4 +98,22 @@ def npc_schedule(npc, tick):
         "activity": activity if available else "resting",
         "greeting": data["greetings"][greeting_key] if available else data["away"],
         "away": data["away"],
+    }
+
+
+def rumor_for(seed, tick, region):
+    """Return one stable local rumor per region and in-game day."""
+    if region not in RUMORS:
+        raise ValueError("Unknown rumor region: " + str(region))
+    day = world_time(tick)["day"]
+    pool = RUMORS[region]
+    rng = random.Random(int(seed) + day * 65537 + (0 if region == "ashenwood" else 7919))
+    index = rng.randrange(len(pool))
+    title, text = pool[index]
+    return {
+        "id": f"{region}:{day}:{index}",
+        "day": day,
+        "region": region,
+        "title": title,
+        "text": text,
     }
