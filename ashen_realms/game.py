@@ -6,7 +6,7 @@ from .entities import Player
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent
 from .progression import CLASSES, SKILLS, skill_damage
-from .items import ITEMS, item_data, roll_loot
+from .items import ITEMS, item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
 from .events import event_for, resolve_event
@@ -602,10 +602,16 @@ class Game:
             if self.player.region == "ashenwood" and self.player.wardens_quest_taken:
                 self.player.ashwood_kills += 1
                 self.say(f"Old Patrol: {self.player.ashwood_kills}/3.")
-            loot = roll_loot()
-            if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
-                self.player.inventory.append(loot)
-                self.say(f"LOOT: {loot} dropped. Check your inventory.")
+            signature_drop = boss_drop(enemy.name)
+            if signature_drop:
+                if signature_drop not in self.player.inventory and signature_drop not in (self.player.weapon, self.player.armor):
+                    self.player.inventory.append(signature_drop)
+                    self.say(f"LEGENDARY DROP: {signature_drop}! A unique boss trophy is yours.")
+            else:
+                loot = roll_loot()
+                if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
+                    self.player.inventory.append(loot)
+                    self.say(f"LOOT: {loot} dropped. Check your inventory.")
             return True
 
     def use_skill(self, enemy):
@@ -671,26 +677,23 @@ class Game:
         self.say("You take the path of the " + CLASSES[choice]["name"] + ".")
 
     def equip(self, name):
-        data = item_data(name)
-        if data["kind"] == "weapon":
-            old = item_data(self.player.weapon)
-            self.player.attack += data["attack"] - old["attack"]
-            self.player.weapon = name
-        elif data["kind"] == "armor":
-            old = item_data(self.player.armor)
-            self.player.defense += data["defense"] - old["defense"]
-            self.player.armor = name
-        else:
-            return False
-        self.player.inventory.remove(name)
-        self.say(f"Equipped {name}.")
-        return True
+        success, message = equip_item(self.player, name)
+        self.say(message)
+        return success
 
     def inventory(self):
         p = self.player
         print("\nINVENTORY")
-        print(f"Equipped weapon: {p.weapon} (+{item_data(p.weapon)['attack']} ATK)")
-        print(f"Equipped armor:  {p.armor} (+{item_data(p.armor)['defense']} DEF)")
+        weapon_data = item_data(p.weapon)
+        armor_data = item_data(p.armor)
+        print(f"Equipped weapon: {p.weapon} [{RARITY_LABELS.get(weapon_data.get('rarity'), 'COMMON')}] (+{weapon_data['attack']} ATK)")
+        print(f"Equipped armor:  {p.armor} [{RARITY_LABELS.get(armor_data.get('rarity'), 'COMMON')}] (+{armor_data['defense']} DEF)")
+        if weapon_data.get("crit_chance"):
+            print(f"  Passive: +{int(weapon_data['crit_chance'] * 100)}% critical chance")
+        if armor_data.get("damage_reduction"):
+            print(f"  Passive: {int(armor_data['damage_reduction'] * 100)}% damage resistance")
+        if armor_data.get("max_hp") or armor_data.get("max_mp"):
+            print(f"  Vitality: +{armor_data.get('max_hp', 0)} max HP / +{armor_data.get('max_mp', 0)} max MP")
         print(f"Potions: {p.potions} | Gold: {p.gold}")
         relic_name = RELICS[p.equipped_relic]["name"] if p.equipped_relic in RELICS else "None"
         print("Equipped relic: " + relic_name)
@@ -701,7 +704,18 @@ class Game:
             for index, name in enumerate(p.inventory, 1):
                 data = item_data(name)
                 bonus = f"+{data['attack']} ATK" if data["kind"] == "weapon" else f"+{data['defense']} DEF"
-                print(f"{index}) {name} ({bonus})")
+                rarity = RARITY_LABELS.get(data.get("rarity"), "COMMON")
+                passives = []
+                if data.get("crit_chance"):
+                    passives.append(f"+{int(data['crit_chance'] * 100)}% crit")
+                if data.get("damage_reduction"):
+                    passives.append(f"{int(data['damage_reduction'] * 100)}% resistance")
+                if data.get("max_hp"):
+                    passives.append(f"+{data['max_hp']} max HP")
+                if data.get("max_mp"):
+                    passives.append(f"+{data['max_mp']} max MP")
+                suffix = " | " + ", ".join(passives) if passives else ""
+                print(f"{index}) [{rarity}] {name} ({bonus}{suffix})")
         if p.relics_owned:
             for index, relic_id in enumerate(p.relics_owned, 1):
                 relic = RELICS.get(relic_id)
