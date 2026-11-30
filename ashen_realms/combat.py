@@ -1,5 +1,6 @@
 import random
 from .entities import Enemy
+from .items import item_data
 
 ENEMIES = {
     "ashenwood": [
@@ -21,6 +22,9 @@ def random_enemy(region="ashenwood"):
 
 def player_damage(player, enemy):
     damage = max(1, player.attack + random.randint(-2, 2) - enemy.defense)
+    weapon = item_data(player.weapon)
+    if random.random() < weapon.get("crit_chance", 0):
+        damage = max(1, int(damage * 1.5))
     if enemy.ai == "guarded" and random.random() < 0.25:
         damage = max(1, damage - 3)
     return damage
@@ -97,6 +101,11 @@ def resolve_enemy_intent(player, enemy, intent, guarding=False):
     elif kind == "bash":
         bonus = 1
     raw = max(1, enemy.attack + random.randint(-1, 2) - defense + bonus)
+    armor = item_data(player.armor)
+    reduction = max(0.0, min(0.5, armor.get("damage_reduction", 0)))
+    raw = max(0, int(raw * (1 - reduction)))
+    if kind == "hex":
+        mp_drain = max(0, int(mp_drain * (1 - armor.get("mp_resistance", 0))))
     if guarding:
         raw = max(0, raw // 3)
         mp_drain = (mp_drain + 1) // 2
