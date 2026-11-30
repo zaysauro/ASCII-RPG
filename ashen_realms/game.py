@@ -273,9 +273,9 @@ class Game:
                 state.append(ENCHANTMENTS[enchant]["name"])
             marker = " [" + ", ".join(state) + "]" if state else ""
             print(f"  {index}) {name}{marker}")
-        for index, name in enumerate(p.inventory, 1):
-            if name in p.unidentified_items:
-                print(f"  I{index}) Identify {name} — 1 crystal + 1 herb")
+        unidentified_gear = [name for name in p.inventory if name in p.unidentified_items]
+        for index, name in enumerate(unidentified_gear, 1):
+            print(f"  I{index}) Identify {name} — 1 crystal + 1 herb")
         choice = input("Craft #, F# forge, E# enchant, I# identify, or Enter: ").strip().lower()
         if choice.isdigit() and 1 <= int(choice) <= len(recipe_keys):
             success, message = craft(p, recipe_keys[int(choice) - 1])
@@ -739,6 +739,17 @@ class Game:
             print(f"  Passive: {int(damage_resistance * 100)}% damage resistance")
         if curse_resistance:
             print(f"  Passive: {int(curse_resistance * 100)}% curse resistance")
+        set_bonus = equipment_set_bonus(p)
+        if set_bonus:
+            print(f"  SET ACTIVE: {set_bonus['name']} — {set_bonus['description']}")
+        for slot, name in (("weapon", p.weapon), ("armor", p.armor)):
+            level = p.equipment_upgrades.get(name, 0)
+            affix = p.equipment_enchantments.get(name)
+            if level or affix:
+                detail = [f"Forge +{level}"] if level else []
+                if affix:
+                    detail.append(ENCHANTMENTS[affix]["name"] + ": " + ENCHANTMENTS[affix]["description"])
+                print(f"  {slot.title()} upgrades: " + " | ".join(detail))
         print(f"Potions: {p.potions} | Gold: {p.gold}")
         relic_name = RELICS[p.equipped_relic]["name"] if p.equipped_relic in RELICS else "None"
         print("Equipped relic: " + relic_name)
@@ -748,6 +759,9 @@ class Game:
         else:
             for index, name in enumerate(p.inventory, 1):
                 data = item_data(name)
+                if name in p.unidentified_items:
+                    print(f"{index}) [UNIDENTIFIED] Unknown equipment — take to the workbench")
+                    continue
                 modifiers = []
                 for stat, label in (("attack", "ATK"), ("defense", "DEF"), ("max_hp", "max HP"), ("max_mp", "max MP")):
                     value = data.get(stat, 0)
@@ -759,6 +773,12 @@ class Game:
                     modifiers.append(f"{int(data['damage_reduction'] * 100)}% resistance")
                 if data.get("mp_resistance"):
                     modifiers.append(f"{int(data['mp_resistance'] * 100)}% curse resistance")
+                level = p.equipment_upgrades.get(name, 0)
+                if level:
+                    modifiers.append(f"Forge +{level}")
+                affix = p.equipment_enchantments.get(name)
+                if affix:
+                    modifiers.append(ENCHANTMENTS[affix]["name"])
                 rarity = RARITY_LABELS.get(data.get("rarity"), "COMMON")
                 print(f"{index}) [{rarity}] {name} ({', '.join(modifiers)})")
         if p.relics_owned:
