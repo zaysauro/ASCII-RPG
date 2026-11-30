@@ -4,7 +4,7 @@ import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
-from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent
+from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent, equipment_crit_chance, equipment_damage_reduction, equipment_mp_resistance
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
@@ -699,12 +699,15 @@ class Game:
                 stats.append(f"+{data['max_mp']} max MP")
         print(f"Equipped weapon: {p.weapon} [{RARITY_LABELS.get(weapon_data.get('rarity'), 'COMMON')}] ({', '.join(weapon_stats)})")
         print(f"Equipped armor:  {p.armor} [{RARITY_LABELS.get(armor_data.get('rarity'), 'COMMON')}] ({', '.join(armor_stats)})")
-        if weapon_data.get("crit_chance"):
-            print(f"  Passive: +{int(weapon_data['crit_chance'] * 100)}% critical chance")
-        if armor_data.get("damage_reduction"):
-            print(f"  Passive: {int(armor_data['damage_reduction'] * 100)}% damage resistance")
-        if armor_data.get("mp_resistance"):
-            print(f"  Passive: {int(armor_data['mp_resistance'] * 100)}% curse resistance")
+        crit_chance = equipment_crit_chance(p)
+        damage_resistance = equipment_damage_reduction(p)
+        curse_resistance = equipment_mp_resistance(p)
+        if crit_chance:
+            print(f"  Passive: +{int(crit_chance * 100)}% critical chance (including class affinity)")
+        if damage_resistance:
+            print(f"  Passive: {int(damage_resistance * 100)}% damage resistance")
+        if curse_resistance:
+            print(f"  Passive: {int(curse_resistance * 100)}% curse resistance")
         print(f"Potions: {p.potions} | Gold: {p.gold}")
         relic_name = RELICS[p.equipped_relic]["name"] if p.equipped_relic in RELICS else "None"
         print("Equipped relic: " + relic_name)
