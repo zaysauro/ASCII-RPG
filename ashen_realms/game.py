@@ -183,11 +183,11 @@ class Game:
             elif choice == "5" and caravan:
                 self.traveling_merchant(caravan)
             elif choice == "6":
-                self.settlement_rumor()
+                self.regional_rumor()
             else:
                 break
 
-    def settlement_rumor(self):
+    def regional_rumor(self):
         rumor = rumor_for(self.player.world_seed, self.player.world_tick, self.player.region)
         print("\nRUMORS OF " + REGION_NAMES[self.player.region].upper() + " — DAY " + str(rumor["day"]))
         print("\n" + rumor["title"].upper())
@@ -579,6 +579,8 @@ class Game:
                 self.character()
             elif command == "q":
                 self.quest()
+            elif command == "l":
+                self.regional_rumor()
             elif command == "h":
                 print(HELP)
                 input("Press Enter...")
