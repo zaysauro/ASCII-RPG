@@ -1,7 +1,7 @@
 import unittest
 from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
-from ashen_realms.combat import player_damage, enemy_damage
+from ashen_realms.combat import player_damage, enemy_damage, enemy_intent, resolve_enemy_intent
 from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
 from ashen_realms.blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
@@ -408,6 +408,42 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.attack, 7)
         self.assertEqual(player.defense, 3)
         self.assertEqual(player.max_mp, 10)
+
+
+    def test_bosses_telegraph_distinct_special_attack_cycles(self):
+        regent = Enemy("FEN-CROWNED REGENT", 52, 9, 3, 75, 60, ai="boss")
+        warden = Enemy("ASHEN WARDEN", 49, 9, 1, 85, 65, ai="boss")
+        knight = Enemy("MIRED KNIGHT", 34, 7, 2, 38, 28, ai="elite")
+        self.assertEqual(
+            [enemy_intent(regent)["kind"] for _ in range(1)],
+            ["sweep"],
+        )
+        regent.combat_turn = 1
+        self.assertEqual(enemy_intent(regent)["kind"], "hex")
+        warden.combat_turn = 0
+        self.assertEqual(enemy_intent(warden)["kind"], "gravebrand")
+        knight.combat_turn = 0
+        self.assertEqual(enemy_intent(knight)["kind"], "oathbreaker")
+
+    def test_guard_reduces_telegraphed_damage_and_mana_drain(self):
+        import random
+        enemy = Enemy("FEN-CROWNED REGENT", 52, 12, 3, 75, 60, ai="boss")
+        exposed = Player(mp=8, defense=0)
+        guarded = Player(mp=8, defense=0)
+        random.seed(991)
+        exposed_damage, _, exposed_drain = resolve_enemy_intent(exposed, enemy, "hex", guarding=False)
+        random.seed(991)
+        guarded_damage, message, guarded_drain = resolve_enemy_intent(guarded, enemy, "hex", guarding=True)
+        self.assertLess(guarded_damage, exposed_damage)
+        self.assertLess(guarded_drain, exposed_drain)
+        self.assertIn("guard absorbs", message)
+
+    def test_enemy_intent_turn_counter_advances_after_resolution(self):
+        enemy = Enemy("MIRED KNIGHT", 34, 7, 2, 38, 28, ai="elite")
+        self.assertEqual(enemy_intent(enemy)["kind"], "oathbreaker")
+        resolve_enemy_intent(Player(), enemy, "oathbreaker")
+        self.assertEqual(enemy.combat_turn, 1)
+        self.assertEqual(enemy_intent(enemy)["kind"], "bash")
 
 if __name__ == "__main__":
     unittest.main()
