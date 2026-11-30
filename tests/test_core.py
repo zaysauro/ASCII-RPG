@@ -33,6 +33,18 @@ class CoreTests(unittest.TestCase):
         self.assertGreater(player.gold, 12)
         self.assertGreater(player.resources.get("crystal", 0) + player.resources.get("ore", 0), 0)
 
+    def test_regional_bosses_have_unique_legendary_rewards(self):
+        heartwood = next(event for tick in range(0, 18 * 5000, 18)
+                         for event in [event_for(912, tick, "ashenwood")]
+                         if event and event.get("boss", {}).get("name") == "Heartwood Stag")
+        colossus = next(event for tick in range(0, 18 * 5000, 18)
+                        for event in [event_for(912, tick, "blackfen")]
+                        if event and event.get("boss", {}).get("name") == "Mirebound Colossus")
+        self.assertEqual(boss_drop(heartwood["boss"]["name"]), "Heartwood Longbow")
+        self.assertEqual(boss_drop(colossus["boss"]["name"]), "Mirebound Bulwark")
+        self.assertEqual(item_data("Heartwood Longbow")["rarity"], "legendary")
+        self.assertEqual(item_data("Mirebound Bulwark")["defense"], 7)
+
     def test_player_levels_up(self):
         player = Player()
         self.assertTrue(player.gain_xp(20))
