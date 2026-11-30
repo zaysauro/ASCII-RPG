@@ -42,6 +42,19 @@ class FactionTests(unittest.TestCase):
         change_reputation(player, "cinderwatch", 100)
         self.assertEqual(shop_discount(player), 15)
 
+    def test_legacy_save_migrates_all_reputation_and_contract_fields(self):
+        player = Player.from_dict({"name": "Legacy", "faction_reputation": {"cinderwatch": "bad"}})
+        self.assertEqual(player.faction_reputation, {"cinderwatch": 0, "ashwardens": 0, "fenfolk": 0})
+        self.assertEqual(player.ashwood_kills, 0)
+        self.assertFalse(player.wardens_quest_taken)
+        self.assertFalse(player.wardens_quest_done)
+
+    def test_contract_progress_survives_save_round_trip(self):
+        player = Player(ashwood_kills=2, wardens_quest_taken=True)
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.ashwood_kills, 2)
+        self.assertTrue(restored.wardens_quest_taken)
+
     def test_unknown_faction_is_rejected(self):
         player = Player()
         with self.assertRaises(ValueError):
