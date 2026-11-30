@@ -403,14 +403,34 @@ class Game:
             self.say("The empty plinth whispers in a language older than ash.")
             return
 
-        from .dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
+        from .dungeons import generate_sepulchre, render_sepulchre_map, ASHEN_WARDEN
+        rooms = generate_sepulchre(self.player.world_seed)
         self.say("THE SUNKEN SEPULCHRE — the stone seals behind you.")
-        for room in CATACOMB_ROOMS:
+        print("\\n" + render_sepulchre_map(rooms))
+        print("E Entrance  ! Battle  $ Cache  ^ Trap  ? Lore  W Warden")
+        input("\\nPress Enter to descend...")
+        for room in rooms[:-1]:
             self.say(f"{room['name']}: {room['description']}")
-            if not self.encounter(force=True):
-                return
-
-        self.say("A throne of fused bone stirs. THE ASHEN WARDEN rises.")
+            if room["kind"] == "battle":
+                if not self.encounter(force=True):
+                    return
+            elif room["kind"] == "cache":
+                self.player.gold += room["gold"]
+                self.player.potions += room["potions"]
+                reward = f"The coffer yields {room['gold']} gold"
+                if room["potions"]:
+                    reward += " and a healing potion"
+                self.say(reward + ".")
+            elif room["kind"] == "trap":
+                damage = min(room["damage"], max(0, self.player.hp - 1))
+                self.player.hp -= damage
+                self.say(f"The trap snaps shut. You lose {damage} HP.")
+            elif room["kind"] == "lore":
+                self.say("The inscription reads: 'Only ash remembers the shape of a king.'")
+            input("Press Enter to continue...")
+        boss_room = rooms[-1]
+        self.say(f"{boss_room['name']}: {boss_room['description']}")
+        self.say("THE ASHEN WARDEN rises.")
         if self.encounter(force=True, enemy_override=ASHEN_WARDEN()):
             self.player.relic_found = True
             self.say("THE ASHEN RELIC is yours. Return to the keeper.")
