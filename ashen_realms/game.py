@@ -13,14 +13,15 @@ from .events import event_for, resolve_event
 from .camping import camp
 from .merchants import merchant_for
 from .npcs import npc_schedule, rumor_for
+from .factions import FACTIONS, change_reputation, reputation_value, standing_for, shop_discount
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
 G        Gather     B  Craft       K  Skills
 Z        Camp / rest
 Q        Quest      C  Character
-L        Local rumor  H  Help
-SAVE     Save game
+L        Local rumor  F  Factions
+H        Help       SAVE     Save game
 X        Quit
 """
 
@@ -110,7 +111,7 @@ class Game:
             print(" " + msg)
         print("-" * 55)
         print(" [WASD] Move [G] Gather [B] Craft [I] Inventory [K] Skills\n [Z] Camp / rest (2 wood)")
-        print(" [Q] Quest [C] Character [H] Help [SAVE] Save [X] Exit")
+        print(" [Q] Quest [C] Character [L] Rumor [F] Factions [H] Help [SAVE] Save [X] Exit")
 
     def move(self, dx, dy):
         nx, ny = self.player.x + dx, self.player.y + dy
@@ -269,7 +270,9 @@ class Game:
             self.say("You cannot afford that.")
 
     def buy_item(self, name):
-        price = ITEMS[name]["price"]
+        base_price = ITEMS[name]["price"]
+        discount = shop_discount(self.player)
+        price = max(1, base_price * (100 - discount) // 100)
         if name in self.player.inventory or self.player.weapon == name or self.player.armor == name:
             self.say("You already own this equipment.")
         elif self.player.gold < price:
@@ -277,7 +280,23 @@ class Game:
         else:
             self.player.gold -= price
             self.player.inventory.append(name)
-            self.say(f"{name} added to your inventory. Equip it from Inventory.")
+            suffix = f" ({discount}% Cinderwatch reputation discount)" if discount else ""
+            self.say(f"{name} added to your inventory{suffix}. Equip it from Inventory.")
+
+    def factions(self):
+        print("\\nFACTIONS OF THE ASHEN FRONTIER")
+        for key, faction in FACTIONS.items():
+            value = reputation_value(self.player, key)
+            print("\\n" + faction["name"] + " — " + standing_for(value).upper())
+            print(f"Reputation: {value:+d} / 100")
+            print(faction["description"])
+            if key == "cinderwatch" and value > 0:
+                print(f"Market discount: {shop_discount(self.player, key)}%")
+            elif value >= 25:
+                print("Standing reward: trusted allies will offer better assistance in future updates.")
+            elif value <= -25:
+                print("Warning: this faction considers you a threat.")
+        input("\\nPress Enter to return...")
 
     def keeper_dialogue(self):
         schedule = npc_schedule("keeper", self.player.world_tick)
@@ -294,6 +313,8 @@ class Game:
                 self.say(msg)
             self.player.relic_found = False
             self.player.quest_taken = False
+            value, delta = change_reputation(self.player, "cinderwatch", 20)
+            self.say(f"Cinderwatch reputation +{delta} ({value}).")
             self.say("Quest completed: +40 gold and +30 XP.")
         elif not self.player.quest_taken:
             print("\nKEEPER: The catacombs have awakened. Find the Ashen Relic.")
@@ -342,6 +363,8 @@ class Game:
                 self.say(msg)
             p.herbs_quest_done = True
             p.herbs_quest_taken = False
+            value, delta = change_reputation(p, "fenfolk", 20)
+            self.say(f"Blackfen Kin reputation +{delta} ({value}).")
             self.say("Side quest completed: +50 gold and +40 XP.")
         else:
             self.say(f"HERBALIST: {p.blackfen_kills}/3 creatures defeated. Keep the fen at bay.")
@@ -582,6 +605,8 @@ class Game:
                 self.quest()
             elif command == "l":
                 self.regional_rumor()
+            elif command == "f":
+                self.factions()
             elif command == "h":
                 print(HELP)
                 input("Press Enter...")
