@@ -50,7 +50,7 @@ python3 main.py
 - Persistent Bestiary records defeated creature counts and reveals known elemental weaknesses/resistances from inventory (B)
 - Seeded rare royal treasure chambers can appear in the Sunken Sepulchre, yielding a unique Cinderstaff and bonus crystals; duplicate unique gear converts to ore
 - Rare wilderness discoveries (starfall scars, sealed royal coffers and spirit wells) have distinct rewards and remain one-time events per world-time window
-- Two regional roaming bosses can emerge from rare wilderness encounters: the Heartwood Stag in Ashenwood and the Mirebound Colossus in Blackfen, each with a legendary signature drop
+- Two regional roaming bosses can emerge from rare wilderness encounters: the Heartwood Stag in Ashenwood and the Mirebound Colossus in Blackfen, each with a legendary signature drop; victories also grant +15 reputation with the region's allied faction
 - Bestiary and expanded enchantment state migrate safely from older saves
 
 ## Features in v0.13.0 (in progress)
