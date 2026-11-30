@@ -4,7 +4,7 @@ import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
-from .combat import random_enemy, player_damage, enemy_damage, enemy_intent, resolve_enemy_intent
+from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
@@ -25,6 +25,7 @@ Q        Quest      C  Character
 L        Local rumor  F  Factions
 H        Help       SAVE     Save game
 X        Quit
+Combat: A Attack  S Skill  P Potion  G Guard  R Run
 """
 
 class Game:
