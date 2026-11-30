@@ -331,7 +331,28 @@ class Game:
             return
         self.say(schedule["greeting"])
         print("\nRANGER — " + schedule["activity"].upper())
-        print("The drowned sentinels guard the old causeway. Keep your blade ready.")
+        print("The dead forest is crawling with things that should have stayed buried.")
+        if self.player.wardens_quest_done:
+            self.say("RANGER: The eastern paths are quieter. The Wardens remember your service.")
+        elif not self.player.wardens_quest_taken:
+            print("Three creatures have been prowling the old patrol route.")
+            answer = input("Hunt three Ashenwood creatures for the Wardens? [y/N] ").strip().lower()
+            if answer == "y":
+                self.player.wardens_quest_taken = True
+                self.player.ashwood_kills = 0
+                self.say("Contract accepted: The Old Patrol (defeat 3 Ashenwood enemies).")
+        elif self.player.ashwood_kills >= 3:
+            input("The patrol route is clear. Claim 35 gold and 25 XP. Press Enter...")
+            self.player.gold += 35
+            for msg in self.player.gain_xp(25):
+                self.say(msg)
+            self.player.wardens_quest_taken = False
+            self.player.wardens_quest_done = True
+            value, delta = change_reputation(self.player, "ashwardens", 20)
+            self.say(f"Ashenwood Wardens reputation +{delta} ({value}).")
+            self.say("Contract completed: +35 gold and +25 XP.")
+        else:
+            self.say(f"RANGER: The patrol needs help. {self.player.ashwood_kills}/3 creatures defeated.")
         input("Press Enter...")
 
     def herbalist(self):
@@ -450,6 +471,9 @@ class Game:
             if self.player.region == "blackfen" and self.player.herbs_quest_taken:
                 self.player.blackfen_kills += 1
                 self.say(f"Blackfen hunt: {self.player.blackfen_kills}/3.")
+            if self.player.region == "ashenwood" and self.player.wardens_quest_taken:
+                self.player.ashwood_kills += 1
+                self.say(f"Old Patrol: {self.player.ashwood_kills}/3.")
             loot = roll_loot()
             if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
                 self.player.inventory.append(loot)
@@ -569,6 +593,12 @@ class Game:
         p = self.player
         print("\nQUEST LOG")
         print("THE ASHEN RELIC: " + ("Return the relic to the keeper." if p.relic_found else "Find the relic in the catacombs." if p.quest_taken else "Speak to the Cinderwatch keeper."))
+        if p.wardens_quest_taken:
+            print(f"THE OLD PATROL: Defeat Ashenwood enemies ({p.ashwood_kills}/3).")
+        elif p.wardens_quest_done:
+            print("THE OLD PATROL: Completed.")
+        else:
+            print("THE OLD PATROL: Find the ranger in Ashenwood.")
         if p.herbs_quest_taken:
             print(f"A QUIETER FEN: Defeat Blackfen enemies ({p.blackfen_kills}/3).")
         elif p.herbs_quest_done:
