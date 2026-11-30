@@ -105,4 +105,5 @@ def ASHEN_WARDEN(depth=3):
         xp=55 + max(0, int(depth) - 1) * 15,
         gold=45 + max(0, int(depth) - 1) * 10,
         glyph="W",
+        ai="boss",
     )
