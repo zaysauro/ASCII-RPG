@@ -19,7 +19,7 @@ from .blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquar
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
-G        Gather     B  Craft       K  Skills
+G        Gather     B  Workbench  K  Skills
 Z        Camp / rest
 Q        Quest      C  Character
 L        Local rumor  F  Factions
