@@ -48,7 +48,7 @@ python3 main.py
 - Three equipment sets activate bonuses only when both named weapon and armor pieces are equipped: Frontier Scout, Ashen Warden and Blackfen Regent
 - The Cinderwatch workbench can forge owned weapons and armor up to +3 using escalating ore and crystal costs
 - Equipment can receive one persistent random enchantment: Keen, Warded, Arcane or Vital
-- Common enemy equipment drops are unidentified; spend 1 crystal and 1 herb at the workbench before equipping, forging or enchanting them
+- Enemy equipment drops are unidentified; spend 1 crystal and 1 herb at the workbench before equipping, forging or enchanting them
 - Forge levels, enchantments and unidentified-item state are persisted and validated during legacy save migration
 - Inventory displays active set bonuses, forge levels, enchantment names and unidentified finds
 - Tests cover set matching, forge material costs, enchantment effects, identification gates and save migration
