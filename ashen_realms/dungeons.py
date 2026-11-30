@@ -32,9 +32,10 @@ _ROOM_TEMPLATES = {
 }
 
 
-def generate_sepulchre(seed):
-    """Return a reproducible five-room route with a fixed entrance and boss chamber."""
-    rng = random.Random(f"sunken-sepulchre:{int(seed)}")
+def generate_sepulchre(seed, depth=3):
+    """Return a reproducible seven-room floor; the third depth ends in the boss."""
+    depth = max(1, min(3, int(depth)))
+    rng = random.Random(f"sunken-sepulchre:{int(seed)}:{depth}")
     middle_types = ["battle", "battle", "cache", "trap", "lore"]
     rng.shuffle(middle_types)
     rooms = [{
@@ -59,13 +60,17 @@ def generate_sepulchre(seed):
         elif kind == "trap":
             room["damage"] = rng.randint(3, 7)
         rooms.append(room)
-    rooms.append({
-        "id": "boss",
-        "kind": "boss",
-        "name": "THE BONE CHAPEL",
-        "description": "A throne of fused bone stirs beneath a crown of black iron.",
-        "glyph": "W",
-    })
+    if depth == 3:
+        rooms.append({
+            "id": "boss", "kind": "boss", "name": "THE BONE CHAPEL",
+            "description": "A throne of fused bone stirs beneath a crown of black iron.",
+            "glyph": "W",
+        })
+    else:
+        rooms.append({
+            "id": "stairs", "kind": "stairs", "name": "THE DESCENT",
+            "description": "A spiral stair vanishes into the deeper dark.", "glyph": ">",
+        })
     return rooms
 
 
@@ -90,14 +95,14 @@ def render_sepulchre_map(rooms):
     return "\n".join("".join(row).rstrip() for row in canvas)
 
 
-def ASHEN_WARDEN():
-    """Create a fresh boss instance for each dungeon run."""
+def ASHEN_WARDEN(depth=3):
+    """Create a fresh boss instance scaled to the final depth."""
     return Enemy(
         name="ASHEN WARDEN",
-        hp=28,
-        attack=7,
+        hp=28 + max(0, int(depth) - 1) * 7,
+        attack=7 + max(0, int(depth) - 1),
         defense=1,
-        xp=55,
-        gold=45,
+        xp=55 + max(0, int(depth) - 1) * 15,
+        gold=45 + max(0, int(depth) - 1) * 10,
         glyph="W",
     )
