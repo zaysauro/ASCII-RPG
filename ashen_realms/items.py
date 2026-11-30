@@ -79,6 +79,8 @@ def identify_item(player, name):
 
 
 def forge_upgrade(player, name):
+    if name in player.unidentified_items:
+        return False, "Identify this find before forging it."
     if not _owns_or_equips(player, name) or item_data(name)["kind"] not in ("weapon", "armor"):
         return False, "You do not own that piece of equipment."
     level = player.equipment_upgrades.get(name, 0)
@@ -107,6 +109,8 @@ ENCHANTMENTS = {
 
 
 def enchant_item(player, name):
+    if name in player.unidentified_items:
+        return False, "Identify this find before enchanting it."
     if not _owns_or_equips(player, name) or item_data(name)["kind"] not in ("weapon", "armor"):
         return False, "You do not own that piece of equipment."
     if name in player.equipment_enchantments:
