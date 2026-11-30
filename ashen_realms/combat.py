@@ -117,7 +117,7 @@ def enemy_intent(enemy):
 def resolve_enemy_intent(player, enemy, intent, guarding=False):
     """Resolve a previously telegraphed action. Returns HP damage, message and MP drain."""
     kind = intent["kind"] if isinstance(intent, dict) else str(intent)
-    defense = player.defense
+    defense = player.defense + equipment_set_bonus(player).get("defense", 0)
     bonus = 0
     mp_drain = 0
     if kind in ("heavy", "sweep", "surge", "gravebrand", "oathbreaker"):
