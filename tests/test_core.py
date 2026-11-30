@@ -12,6 +12,7 @@ from ashen_realms.events import event_for, resolve_event
 from ashen_realms.camping import camp
 from ashen_realms.merchants import merchant_for
 from ashen_realms.npcs import npc_schedule
+from ashen_realms.relics import RELICS, equip_relic, unequip_relic
 
 
 class CoreTests(unittest.TestCase):
@@ -330,6 +331,35 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(first, npc_schedule("herbalist", 300))
         self.assertEqual(first["day"], 3)
         self.assertEqual(first["id"], "herbalist")
+
+    def test_relic_catalogue_and_stat_bonuses(self):
+        self.assertEqual(set(RELICS), {"emberheart", "fenwhisper", "warden_sigil"})
+        player = Player(relics_owned=["emberheart", "fenwhisper", "warden_sigil"])
+        success, _ = equip_relic(player, "emberheart")
+        self.assertTrue(success)
+        self.assertEqual(player.max_hp, 36)
+        self.assertEqual(player.hp, 36)
+        equip_relic(player, "warden_sigil")
+        self.assertEqual(player.max_hp, 30)
+        self.assertEqual(player.attack, 8)
+        self.assertEqual(player.defense, 4)
+        unequip_relic(player)
+        self.assertEqual(player.attack, 6)
+        self.assertEqual(player.defense, 2)
+
+    def test_relic_requires_ownership_and_save_migrates(self):
+        player = Player()
+        success, message = equip_relic(player, "fenwhisper")
+        self.assertFalse(success)
+        self.assertIn("do not possess", message)
+        player.relics_owned = ["fenwhisper"]
+        player.equipped_relic = "fenwhisper"
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.relics_owned, ["fenwhisper"])
+        self.assertEqual(restored.equipped_relic, "fenwhisper")
+        legacy = Player.from_dict({"name": "Legacy"})
+        self.assertEqual(legacy.relics_owned, [])
+        self.assertEqual(legacy.equipped_relic, "")
 
     def test_unknown_npc_schedule_is_rejected(self):
         with self.assertRaises(ValueError):
