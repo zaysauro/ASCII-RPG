@@ -36,8 +36,8 @@ def build_world(region="ashenwood", seed=None):
             grid[8][x] = "."
         for y in range(3, 9):
             grid[y][20] = "."
-        grid[8][2], grid[3][20], grid[12][33] = "<", "R", "H"
-        for x in range(20, 34):
+        grid[8][2], grid[3][20], grid[12][33], grid[12][34] = "<", "R", "H", "D"
+        for x in range(20, 35):
             grid[12][x] = "."
     # Resource nodes are placed only on open ground, leaving all landmark paths intact.
     nodes = ("w", "o", "h", "c") if region == "blackfen" else ("w", "o", "h")
