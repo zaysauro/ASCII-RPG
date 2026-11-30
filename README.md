@@ -23,6 +23,7 @@ python3 main.py
 - `C`: character sheet
 - `Q`: quest log
 - `L`: hear a deterministic local rumor for the current region
+- `F`: inspect faction standings and reputation benefits
 - `H`: help
 - `X`: exit
 
@@ -43,6 +44,12 @@ python3 main.py
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
 ## Features in v0.9.0 (in progress)
+- Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
+- Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
+- Completing The Ashen Relic grants Cinderwatch reputation; completing A Quieter Fen grants Blackfen Kin reputation
+- Positive Cinderwatch standing unlocks up to 15% market discounts
+- Reputation is persisted in saves; older saves migrate with neutral standings
+- Faction status screen (`F`) displays standing, reputation and current benefits
 - Deterministic daily schedules for the Cinderwatch keeper, Ashenwood ranger and Blackfen herbalist
 - Daily regional rumors in Cinderwatch, selected from the world seed and in-game day
 - Rumors remain stable throughout a day, then refresh on the next in-game day
@@ -123,12 +130,14 @@ ashen_realms/
   events.py
   merchants.py
   npcs.py
+  factions.py
   splash.py
   progression.py
   game.py
 tests/
   test_core.py
   test_rumors.py
+  test_factions.py
 ```
 
 ## Tests
