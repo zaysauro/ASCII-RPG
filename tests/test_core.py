@@ -4,6 +4,7 @@ from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
+from ashen_realms.blackfen_dungeon import generate_reliquary, reliquary_enemy
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
@@ -29,7 +30,7 @@ class CoreTests(unittest.TestCase):
     def test_blackfen_has_return_gate_and_landmarks(self):
         world = build_world("blackfen", seed=42)
         tiles = {tile for row in world for tile in row}
-        self.assertTrue({"<", "R", "H"} <= tiles)
+        self.assertTrue({"<", "R", "H", "D"} <= tiles)
         self.assertTrue(can_walk(world, 2, 8))
 
     def test_region_gate_is_reachable(self):
@@ -333,7 +334,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(first["id"], "herbalist")
 
     def test_relic_catalogue_and_stat_bonuses(self):
-        self.assertEqual(set(RELICS), {"emberheart", "fenwhisper", "warden_sigil"})
+        self.assertEqual(set(RELICS), {"emberheart", "fenwhisper", "warden_sigil", "mireglass_crown"})
         player = Player(relics_owned=["emberheart", "fenwhisper", "warden_sigil"])
         success, _ = equip_relic(player, "emberheart")
         self.assertTrue(success)
@@ -365,6 +366,43 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             npc_schedule("unknown", 36)
 
+
+
+    def test_blackfen_reliquary_is_seeded_and_has_keyed_progression(self):
+        first = generate_reliquary(884)
+        self.assertEqual(first, generate_reliquary(884))
+        self.assertNotEqual(first, generate_reliquary(885))
+        kinds = [room["kind"] for room in first]
+        self.assertEqual(kinds, ["entrance", "battle", "key", "secret", "trap", "miniboss", "locked", "boss"])
+        self.assertLess(kinds.index("key"), kinds.index("locked"))
+
+    def test_reliquary_enemies_are_fresh_and_scaled(self):
+        first = reliquary_enemy("miniboss")
+        second = reliquary_enemy("miniboss")
+        first.hp = 1
+        self.assertNotEqual(first.hp, second.hp)
+        self.assertGreater(reliquary_enemy("boss").hp, second.hp)
+        with self.assertRaises(ValueError):
+            reliquary_enemy("unknown")
+
+    def test_reliquary_save_state_migrates_and_round_trips(self):
+        player = Player(reliquary_room_index=5, reliquary_key=True, reliquary_secret_found=True)
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.reliquary_room_index, 5)
+        self.assertTrue(restored.reliquary_key)
+        self.assertTrue(restored.reliquary_secret_found)
+        legacy = Player.from_dict({"name": "Before the Reliquary"})
+        self.assertEqual(legacy.reliquary_room_index, 0)
+        self.assertFalse(legacy.reliquary_key)
+        self.assertFalse(legacy.reliquary_cleared)
+
+    def test_mireglass_crown_relic_can_be_equipped(self):
+        player = Player(relics_owned=["mireglass_crown"])
+        success, _ = equip_relic(player, "mireglass_crown")
+        self.assertTrue(success)
+        self.assertEqual(player.attack, 7)
+        self.assertEqual(player.defense, 3)
+        self.assertEqual(player.max_mp, 10)
 
 if __name__ == "__main__":
     unittest.main()
