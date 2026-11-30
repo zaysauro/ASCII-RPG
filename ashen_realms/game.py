@@ -70,10 +70,11 @@ class Game:
                 except (OSError, ValueError, KeyError, TypeError):
                     self.say("Save file could not be loaded; a new journey begins.")
 
-    def save(self):
+    def save(self, announce=True):
         with open(SAVE_PATH, "w", encoding="utf-8") as f:
             json.dump({"player": self.player.to_dict()}, f, indent=2)
-        self.say("Game saved.")
+        if announce:
+            self.say("Game saved.")
 
     def header(self):
         p = self.player
@@ -404,36 +405,65 @@ class Game:
             return
 
         from .dungeons import generate_sepulchre, render_sepulchre_map, ASHEN_WARDEN
-        rooms = generate_sepulchre(self.player.world_seed)
+        p = self.player
+        p.sepulchre_depth = max(1, min(3, p.sepulchre_depth))
         self.say("THE SUNKEN SEPULCHRE — the stone seals behind you.")
-        print("\n" + render_sepulchre_map(rooms))
-        print("E Entrance  ! Battle  $ Cache  ^ Trap  ? Lore  W Warden")
-        input("\nPress Enter to descend...")
-        for room in rooms[:-1]:
-            self.say(f"{room['name']}: {room['description']}")
-            if room["kind"] == "battle":
-                if not self.encounter(force=True):
-                    return
-            elif room["kind"] == "cache":
-                self.player.gold += room["gold"]
-                self.player.potions += room["potions"]
-                reward = f"The coffer yields {room['gold']} gold"
-                if room["potions"]:
-                    reward += " and a healing potion"
-                self.say(reward + ".")
-            elif room["kind"] == "trap":
-                damage = min(room["damage"], max(0, self.player.hp - 1))
-                self.player.hp -= damage
-                self.say(f"The trap snaps shut. You lose {damage} HP.")
-            elif room["kind"] == "lore":
-                self.say("The inscription reads: 'Only ash remembers the shape of a king.'")
-            input("Press Enter to continue...")
-        boss_room = rooms[-1]
-        self.say(f"{boss_room['name']}: {boss_room['description']}")
-        self.say("THE ASHEN WARDEN rises.")
-        if self.encounter(force=True, enemy_override=ASHEN_WARDEN()):
-            self.player.relic_found = True
+        self.save(announce=False)
+
+        while p.sepulchre_depth <= 3:
+            depth = p.sepulchre_depth
+            rooms = generate_sepulchre(p.world_seed, depth=depth)
+            middle = rooms[1:-1]
+            p.sepulchre_room_index = max(0, min(len(middle), p.sepulchre_room_index))
+            self.say(f"DEPTH {depth}/3 — {rooms[0]['name']}")
+            print("\\n" + render_sepulchre_map(rooms))
+            print("E Entrance  ! Battle  $ Cache  ^ Trap  ? Lore  > Stairs  W Warden")
+            input("\\nPress Enter to descend...")
+
+            while p.sepulchre_room_index < len(middle):
+                index = p.sepulchre_room_index
+                room = middle[index]
+                self.say(f"{room['name']}: {room['description']}")
+                if room["kind"] == "battle":
+                    if not self.encounter(force=True):
+                        self.save(announce=False)
+                        return
+                elif room["kind"] == "cache":
+                    p.gold += room["gold"] * depth
+                    p.potions += room["potions"]
+                    reward = f"The coffer yields {room['gold'] * depth} gold"
+                    if room["potions"]:
+                        reward += " and a healing potion"
+                    self.say(reward + ".")
+                elif room["kind"] == "trap":
+                    damage = min(room["damage"] + depth - 1, max(0, p.hp - 1))
+                    p.hp -= damage
+                    self.say(f"The trap snaps shut. You lose {damage} HP.")
+                elif room["kind"] == "lore":
+                    self.say("The inscription reads: 'Only ash remembers the shape of a king.'")
+                input("Press Enter to continue...")
+                p.sepulchre_room_index += 1
+                self.save(announce=False)
+
+            final_room = rooms[-1]
+            self.say(f"{final_room['name']}: {final_room['description']}")
+            if depth < 3:
+                input("Press Enter to descend to the next depth...")
+                p.sepulchre_depth += 1
+                p.sepulchre_room_index = 0
+                self.save(announce=False)
+                continue
+
+            self.say("THE ASHEN WARDEN rises.")
+            if not self.encounter(force=True, enemy_override=ASHEN_WARDEN(depth=depth)):
+                self.save(announce=False)
+                return
+            p.relic_found = True
+            p.sepulchre_depth = 3
+            p.sepulchre_room_index = len(middle)
             self.say("THE ASHEN RELIC is yours. Return to the keeper.")
+            self.save(announce=False)
+            return
 
     def encounter(self, force=False, enemy_override=None):
         enemy = enemy_override or random_enemy(self.player.region)
