@@ -406,9 +406,9 @@ class Game:
         from .dungeons import generate_sepulchre, render_sepulchre_map, ASHEN_WARDEN
         rooms = generate_sepulchre(self.player.world_seed)
         self.say("THE SUNKEN SEPULCHRE — the stone seals behind you.")
-        print("\\n" + render_sepulchre_map(rooms))
+        print("\n" + render_sepulchre_map(rooms))
         print("E Entrance  ! Battle  $ Cache  ^ Trap  ? Lore  W Warden")
-        input("\\nPress Enter to descend...")
+        input("\nPress Enter to descend...")
         for room in rooms[:-1]:
             self.say(f"{room['name']}: {room['description']}")
             if room["kind"] == "battle":
