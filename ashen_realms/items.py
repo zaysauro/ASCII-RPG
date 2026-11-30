@@ -105,6 +105,10 @@ ENCHANTMENTS = {
     "warded": {"name": "Warded", "description": "+5% damage resistance"},
     "arcane": {"name": "Arcane", "description": "+10% curse resistance"},
     "vital": {"name": "Vital", "description": "+3 max HP"},
+    "flame": {"name": "Flame", "description": "Fire damage; strong against frostbound foes"},
+    "frost": {"name": "Frost", "description": "Frost damage; strong against marsh stalkers"},
+    "storm": {"name": "Storm", "description": "Lightning damage; strong against armored foes"},
+    "venom": {"name": "Venom", "description": "Poison damage; effective against living creatures"},
 }
 
 
