@@ -28,7 +28,7 @@ python3 main.py
 - `X`: exit
 
 ## World legend
-- `@` Player · `V` Cinderwatch · `C` Catacombs · `S` Shrine
+- `@` Player · `V` Cinderwatch · `C` Catacombs · `S` Shrine · `D` Blackfen Reliquary
 - `>` / `<` Regional gates · `R` Ranger · `H` Herbalist
 - `T` Dark trees · `M` Marsh · `w` Ashwood · `o` Ore
 - `h` Fen herbs · `c` Crystal · `#` Boundary · `.` Trail
@@ -49,7 +49,9 @@ python3 main.py
 - Progress is automatically saved after resolved rooms, allowing an expedition to resume after defeat or quitting between rooms
 - Treasure rewards and trap damage scale with dungeon depth; the final Warden gains health, attack and rewards
 - Caches award gold and occasional potions; traps deal bounded damage and cannot reduce the player below 1 HP
-- Three unique relics are discovered across the three depths; one can be equipped for a persistent stat bonus
+- Four unique relics include the three Sunken Sepulchre discoveries and the Mireglass Crown reward
+- The Blackfen Reliquary is a separate seeded expedition with a guaranteed Thorn Key, hidden cache, trap, miniboss and locked final chamber
+- Reliquary progress, key state, hidden-cache discovery and completion persist through save/load
 - Relic ownership and equipped state persist in saves, and swapping relics removes the previous bonus cleanly
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
@@ -140,6 +142,7 @@ ashen_realms/
   npcs.py
   factions.py
   splash.py
+  blackfen_dungeon.py
   progression.py
   game.py
 tests/
