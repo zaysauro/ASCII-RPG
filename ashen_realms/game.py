@@ -2,7 +2,7 @@ import json
 import os
 import random
 from .config import TITLE, SAVE_PATH
-from .entities import Player
+from .entities import Player, Enemy
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent, equipment_crit_chance, equipment_damage_reduction, equipment_mp_resistance
 from .progression import CLASSES, SKILLS, skill_damage
@@ -154,10 +154,13 @@ class Game:
                 event = event_for(self.player.world_seed, self.player.world_tick, self.player.region)
                 if event and event["id"] not in self.player.world_events_seen:
                     self.player.world_events_seen.append(event["id"])
-                    reward_message = resolve_event(self.player, event)
                     if event.get("rarity") == "rare":
                         self.say("!!! RARE DISCOVERY: " + event["name"].upper() + " !!!")
-                    self.say(reward_message)
+                    if event.get("boss"):
+                        self.say(event["message"])
+                        self.encounter(force=True, enemy_override=Enemy(**event["boss"]))
+                    else:
+                        self.say(resolve_event(self.player, event))
 
     def change_region(self, region):
         self.player.region = region
