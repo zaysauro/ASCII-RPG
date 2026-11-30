@@ -21,6 +21,26 @@ def generate_reliquary(seed):
         {"id":"crown-chamber","kind":"boss","glyph":"C","name":"THE CROWN OF THE FEN","description":"A crown of green glass floats above a throne of drowned kings."},
     ]
 
+
+def render_reliquary_map(rooms):
+    """Render the expedition route as an ASCII chain of marked chambers."""
+    room_width, gap, height = 9, 2, 5
+    total_width = len(rooms) * room_width + (len(rooms) - 1) * gap
+    canvas = [[" " for _ in range(total_width)] for _ in range(height)]
+    for index, room in enumerate(rooms):
+        left = index * (room_width + gap)
+        for x in range(left, left + room_width):
+            canvas[0][x] = canvas[height - 1][x] = "-"
+        for y in range(1, height - 1):
+            canvas[y][left] = canvas[y][left + room_width - 1] = "|"
+        canvas[0][left] = canvas[0][left + room_width - 1] = "+"
+        canvas[height - 1][left] = canvas[height - 1][left + room_width - 1] = "+"
+        canvas[2][left + room_width // 2] = room["glyph"]
+        if index < len(rooms) - 1:
+            for x in range(left + room_width, left + room_width + gap):
+                canvas[2][x] = "="
+    return "\n".join("".join(row).rstrip() for row in canvas)
+
 def reliquary_enemy(kind):
     """Return a fresh enemy tuned for the Blackfen Reliquary."""
     profiles = {
