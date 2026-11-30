@@ -43,6 +43,10 @@ python3 main.py
 
 ## Features in v0.9.0 (in progress)
 - Deterministic daily schedules for the Cinderwatch keeper, Ashenwood ranger and Blackfen herbalist
+- Daily regional rumors in Cinderwatch, selected from the world seed and in-game day
+- Rumors remain stable throughout a day, then refresh on the next in-game day
+- Separate Ashenwood and Blackfen rumor pools add local lore and exploration hints
+- Market rumor interaction is available without advancing time or changing save data
 - NPC availability changes with the in-game clock; characters leave their stations during rest hours
 - Morning, daytime and evening greetings reflect each NPC's current routine
 - Existing quests remain compatible; schedules are derived from the saved world clock and require no save migration
@@ -123,6 +127,7 @@ ashen_realms/
   game.py
 tests/
   test_core.py
+  test_rumors.py
 ```
 
 ## Tests
