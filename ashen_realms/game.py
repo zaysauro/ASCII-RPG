@@ -485,7 +485,7 @@ class Game:
             return
         rooms = generate_reliquary(p.world_seed)
         self.say("THE BLACKFEN RELIQUARY — the drowned door closes behind you.")
-        print("\\n" + render_reliquary_map(rooms))
+        print("\n" + render_reliquary_map(rooms))
         print("E Entrance  ! Sentinel  K Thorn Key  ? Secret  ^ Trap  M Miniboss  L Locked Gate  C Regent")
         self.save(announce=False)
         while p.reliquary_room_index < len(rooms) - 1:
