@@ -618,6 +618,28 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(legacy.equipment_enchantments, {})
         self.assertEqual(legacy.unidentified_items, [])
 
+    def test_elemental_weakness_and_resistance_modify_weapon_damage(self):
+        from unittest.mock import patch
+        player = Player(weapon="Rusty sword", equipment_enchantments={"Rusty sword": "flame"})
+        wolf = Enemy("Ashen wolf", 20, 1, 0, 1, 1)
+        knight = Enemy("Hollow knight", 20, 1, 0, 1, 1)
+        with patch("ashen_realms.combat.random.randint", return_value=0), patch("ashen_realms.combat.random.random", return_value=1.0):
+            weak_hit = player_damage(player, wolf)
+            resisted_hit = player_damage(player, knight)
+        self.assertEqual(weak_hit, 9)
+        self.assertEqual(resisted_hit, 3)
+
+    def test_elemental_enchantment_and_bestiary_migrate_and_persist(self):
+        player = Player.from_dict({
+            "equipment_enchantments": {"Rusty sword": "storm", "Bad item": "unknown"},
+            "bestiary": {"Ashen wolf": "3", "Bog wraith": -2, "Bad": "invalid"},
+        })
+        self.assertEqual(player.equipment_enchantments, {"Rusty sword": "storm"})
+        self.assertEqual(player.bestiary, {"Ashen wolf": 3, "Bog wraith": 0})
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.bestiary["Ashen wolf"], 3)
+        self.assertEqual(Player.from_dict({"name": "Old save"}).bestiary, {})
+
     def test_bosses_have_unique_signature_equipment_drops(self):
         self.assertEqual(boss_drop("ASHEN WARDEN"), "Ashwarden greatsword")
         self.assertEqual(boss_drop("FEN-CROWNED REGENT"), "Regent mantle")
