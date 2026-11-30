@@ -103,7 +103,7 @@ def resolve_enemy_intent(player, enemy, intent, guarding=False):
     raw = max(1, enemy.attack + random.randint(-1, 2) - defense + bonus)
     armor = item_data(player.armor)
     reduction = max(0.0, min(0.5, armor.get("damage_reduction", 0)))
-    raw = max(0, int(raw * (1 - reduction)))
+    raw = max(1, int(raw * (1 - reduction))) if raw > 0 else 0
     if kind == "hex":
         mp_drain = max(0, int(mp_drain * (1 - armor.get("mp_resistance", 0))))
     if guarding:
