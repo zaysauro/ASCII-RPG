@@ -189,10 +189,10 @@ class Game:
 
     def settlement_rumor(self):
         rumor = rumor_for(self.player.world_seed, self.player.world_tick, self.player.region)
-        print("\\nRUMORS OF " + REGION_NAMES[self.player.region].upper() + " — DAY " + str(rumor["day"]))
-        print("\\n" + rumor["title"].upper())
+        print("\nRUMORS OF " + REGION_NAMES[self.player.region].upper() + " — DAY " + str(rumor["day"]))
+        print("\n" + rumor["title"].upper())
         print(rumor["text"])
-        input("\\nPress Enter to return to the market...")
+        input("\nPress Enter to return to the market...")
 
     def traveling_merchant(self, caravan):
         print("\n" + caravan["name"] + " — Day " + str(caravan["day"]))
