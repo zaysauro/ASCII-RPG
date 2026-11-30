@@ -40,6 +40,8 @@ class Player:
     wardens_quest_done: bool = False
     sepulchre_depth: int = 1
     sepulchre_room_index: int = 0
+    relics_owned: list = field(default_factory=list)
+    equipped_relic: str = ""
 
     def to_dict(self):
         return asdict(self)
@@ -59,6 +61,7 @@ class Player:
             "faction_reputation": {"cinderwatch": 0, "ashwardens": 0, "fenfolk": 0},
             "ashwood_kills": 0, "wardens_quest_taken": False, "wardens_quest_done": False,
             "sepulchre_depth": 1, "sepulchre_room_index": 0,
+            "relics_owned": [], "equipped_relic": "",
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
@@ -93,6 +96,11 @@ class Player:
                 values[key] = max(minimum, min(maximum, int(values.get(key, default))))
             except (TypeError, ValueError):
                 values[key] = default
+        if not isinstance(values["relics_owned"], list):
+            values["relics_owned"] = []
+        values["relics_owned"] = list(dict.fromkeys(str(item) for item in values["relics_owned"] if isinstance(item, str)))
+        if not isinstance(values["equipped_relic"], str) or values["equipped_relic"] not in ("", "emberheart", "fenwhisper", "warden_sigil"):
+            values["equipped_relic"] = ""
         try:
             values["world_tick"] = max(0, int(values.get("world_tick", 0)))
         except (TypeError, ValueError):
