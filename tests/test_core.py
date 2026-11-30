@@ -536,6 +536,28 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(equipment_set_bonus(warden)["attack"], 2)
         self.assertEqual(equipment_set_bonus(partial), {})
 
+    def test_ashen_warden_set_bonuses_are_applied_in_combat(self):
+        from ashen_realms.combat import equipment_damage_reduction
+        player = Player(weapon="Ashwarden greatsword", armor="Warden plate", class_name="rogue")
+        self.assertEqual(equipment_set_bonus(player)["attack"], 2)
+        self.assertAlmostEqual(equipment_damage_reduction(player), 0.13)
+
+    def test_forge_rejects_unidentified_and_caps_at_three(self):
+        player = Player(
+            inventory=["Fenfang blade"],
+            unidentified_items=["Fenfang blade"],
+            resources={"wood": 0, "ore": 20, "herbs": 0, "crystal": 10},
+        )
+        success, _ = forge_upgrade(player, "Fenfang blade")
+        self.assertFalse(success)
+        player.unidentified_items.clear()
+        for expected in (1, 2, 3):
+            success, _ = forge_upgrade(player, "Fenfang blade")
+            self.assertTrue(success)
+            self.assertEqual(player.equipment_upgrades["Fenfang blade"], expected)
+        success, _ = forge_upgrade(player, "Fenfang blade")
+        self.assertFalse(success)
+
     def test_forge_upgrades_equipped_gear_and_consumes_scaled_materials(self):
         player = Player(inventory=["Moonsteel blade"], resources={"wood": 0, "ore": 10, "herbs": 0, "crystal": 5})
         equip_item(player, "Moonsteel blade")
