@@ -154,7 +154,10 @@ class Game:
                 event = event_for(self.player.world_seed, self.player.world_tick, self.player.region)
                 if event and event["id"] not in self.player.world_events_seen:
                     self.player.world_events_seen.append(event["id"])
-                    self.say(resolve_event(self.player, event))
+                    reward_message = resolve_event(self.player, event)
+                    if event.get("rarity") == "rare":
+                        self.say("!!! RARE DISCOVERY: " + event["name"].upper() + " !!!")
+                    self.say(reward_message)
 
     def change_region(self, region):
         self.player.region = region
