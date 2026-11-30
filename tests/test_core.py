@@ -32,6 +32,8 @@ class CoreTests(unittest.TestCase):
         tiles = {tile for row in world for tile in row}
         self.assertTrue({"<", "R", "H", "D"} <= tiles)
         self.assertTrue(can_walk(world, 2, 8))
+        self.assertTrue(can_walk(world, 34, 12))
+        self.assertEqual(world[12][34], "D")
 
     def test_region_gate_is_reachable(self):
         world = build_world("ashenwood", seed=42)
