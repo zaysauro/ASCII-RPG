@@ -44,6 +44,14 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
+## Features in v0.12.0 (in progress)
+- Five equipment rarity tiers from Common to Legendary, shown directly in the inventory
+- Weapons can grant critical-hit chance; armor can grant percentage damage resistance and vitality bonuses
+- Equipment swaps apply only the difference between old and new bonuses, preserving missing HP/MP and returning replaced gear to the pack
+- Ashen Warden and Fen-Crowned Regent each award a guaranteed, unique signature equipment drop on defeat
+- Equipment bonuses are applied by the combat resolver and persist through the existing weapon/armor save fields
+- Tests cover rarity metadata, equipment swaps, passive combat effects, save round-trips and boss reward mapping
+
 ## Features in v0.11.0 (in progress)
 - Combat telegraphs enemy intent before each enemy turn, exposing special attacks before they resolve
 - Boss-specific attack cycles for the Fen-Crowned Regent and Ashen Warden; the Mired Knight uses an elite pattern
@@ -177,4 +185,5 @@ python3 -m unittest discover -s tests -v
 - [x] 0.7: regional environment, weather and persistent wilderness events
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
 - [x] 0.9 foundation: daily NPC schedules and time-aware dialogue
-- [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [x] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward\n- [ ] 0.11: telegraphed enemy attacks, boss patterns and defensive combat
+- [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [x] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward\n- [x] 0.11: telegraphed enemy attacks, boss patterns and defensive combat
+- [ ] 0.12: rarity equipment, passive combat modifiers and unique boss trophies
