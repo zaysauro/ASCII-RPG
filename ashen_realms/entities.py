@@ -45,6 +45,7 @@ class Player:
     equipment_upgrades: dict = field(default_factory=dict)
     equipment_enchantments: dict = field(default_factory=dict)
     unidentified_items: list = field(default_factory=list)
+    bestiary: dict = field(default_factory=dict)
     reliquary_room_index: int = 0
     reliquary_key: bool = False
     reliquary_secret_found: bool = False
@@ -69,7 +70,7 @@ class Player:
             "ashwood_kills": 0, "wardens_quest_taken": False, "wardens_quest_done": False,
             "sepulchre_depth": 1, "sepulchre_room_index": 0,
             "relics_owned": [], "equipped_relic": "",
-            "equipment_upgrades": {}, "equipment_enchantments": {}, "unidentified_items": [],
+            "equipment_upgrades": {}, "equipment_enchantments": {}, "unidentified_items": [], "bestiary": {},
             "reliquary_room_index": 0, "reliquary_key": False,
             "reliquary_secret_found": False, "reliquary_cleared": False,
         }
@@ -129,13 +130,24 @@ class Player:
         else:
             values["equipment_enchantments"] = {
                 name: enchant for name, enchant in values["equipment_enchantments"].items()
-                if isinstance(name, str) and enchant in ("keen", "warded", "arcane", "vital")
+                if isinstance(name, str) and enchant in ("keen", "warded", "arcane", "vital", "flame", "frost", "storm", "venom")
             }
         if not isinstance(values["unidentified_items"], list):
             values["unidentified_items"] = []
         values["unidentified_items"] = list(dict.fromkeys(
             name for name in values["unidentified_items"] if isinstance(name, str)
         ))
+        if not isinstance(values["bestiary"], dict):
+            values["bestiary"] = {}
+        else:
+            clean_bestiary = {}
+            for name, count in values["bestiary"].items():
+                if isinstance(name, str):
+                    try:
+                        clean_bestiary[name] = max(0, int(count))
+                    except (TypeError, ValueError):
+                        continue
+            values["bestiary"] = clean_bestiary
         try:
             values["reliquary_room_index"] = max(0, min(7, int(values.get("reliquary_room_index", 0))))
         except (TypeError, ValueError):
