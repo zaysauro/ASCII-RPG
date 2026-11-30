@@ -49,6 +49,8 @@ python3 main.py
 - Progress is automatically saved after resolved rooms, allowing an expedition to resume after defeat or quitting between rooms
 - Treasure rewards and trap damage scale with dungeon depth; the final Warden gains health, attack and rewards
 - Caches award gold and occasional potions; traps deal bounded damage and cannot reduce the player below 1 HP
+- Three unique relics are discovered across the three depths; one can be equipped for a persistent stat bonus
+- Relic ownership and equipped state persist in saves, and swapping relics removes the previous bonus cleanly
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
 - Three faction-linked quest paths are represented by distinct contracts: The Ashen Relic, The Old Patrol and A Quieter Fen
