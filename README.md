@@ -22,6 +22,7 @@ python3 main.py
 - `SAVE`: save game
 - `C`: character sheet
 - `Q`: quest log
+- `L`: hear a deterministic local rumor for the current region
 - `H`: help
 - `X`: exit
 
