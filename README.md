@@ -18,7 +18,7 @@ python3 main.py
 - `K`: skill tree and skill learning
 - `G`: gather a resource node beneath the player
 - `Z`: build a wilderness camp (costs 2 wood) and recover HP/MP
-- `B`: open the crafting menu
+- `B`: open the Cinderwatch workbench for crafting, identification, forging and enchanting
 - `SAVE`: save game
 - `C`: character sheet
 - `Q`: quest log
@@ -44,7 +44,16 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
-## Features in v0.12.0 (in progress)
+## Features in v0.13.0 (in progress)
+- Three equipment sets activate bonuses only when both named weapon and armor pieces are equipped: Frontier Scout, Ashen Warden and Blackfen Regent
+- The Cinderwatch workbench can forge owned weapons and armor up to +3 using escalating ore and crystal costs
+- Equipment can receive one persistent random enchantment: Keen, Warded, Arcane or Vital
+- Common enemy equipment drops are unidentified; spend 1 crystal and 1 herb at the workbench before equipping, forging or enchanting them
+- Forge levels, enchantments and unidentified-item state are persisted and validated during legacy save migration
+- Inventory displays active set bonuses, forge levels, enchantment names and unidentified finds
+- Tests cover set matching, forge material costs, enchantment effects, identification gates and save migration
+
+## Features in v0.12.0
 - Five equipment rarity tiers from Common to Legendary, shown directly in the inventory
 - Weapons can grant critical-hit chance; armor can grant percentage damage resistance, curse resistance and vitality bonuses
 - Class affinities add distinct equipment synergies: Rangers with bows, Rogues with blades, Warriors with armor and Mages against curses
