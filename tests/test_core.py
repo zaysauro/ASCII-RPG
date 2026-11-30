@@ -3,7 +3,7 @@ from ashen_realms.entities import Player, Enemy
 from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
-from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN
+from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
@@ -66,6 +66,26 @@ class CoreTests(unittest.TestCase):
         first, second = ASHEN_WARDEN(), ASHEN_WARDEN()
         first.hp = 1
         self.assertNotEqual(first.hp, second.hp)
+
+    def test_procedural_dungeon_is_deterministic(self):
+        self.assertEqual(generate_sepulchre(912), generate_sepulchre(912))
+        self.assertNotEqual(generate_sepulchre(912), generate_sepulchre(913))
+
+    def test_procedural_dungeon_has_fixed_entrance_and_boss(self):
+        rooms = generate_sepulchre(77)
+        self.assertEqual(len(rooms), 7)
+        self.assertEqual(rooms[0]["kind"], "entrance")
+        self.assertEqual(rooms[-1]["kind"], "boss")
+        self.assertEqual(sum(room["kind"] == "battle" for room in rooms), 2)
+
+    def test_procedural_dungeon_contains_varied_encounters(self):
+        kinds = {room["kind"] for room in generate_sepulchre(123)}
+        self.assertTrue({"battle", "cache", "trap", "lore"} <= kinds)
+
+    def test_dungeon_map_displays_route_markers(self):
+        rendered = render_sepulchre_map(generate_sepulchre(912))
+        for marker in ("E", "!", "$", "^", "?", "W", "="):
+            self.assertIn(marker, rendered)
 
     def test_four_classes_have_valid_starting_skills(self):
         self.assertEqual(set(CLASSES), {"warrior", "ranger", "mage", "rogue"})
