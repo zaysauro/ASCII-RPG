@@ -717,8 +717,10 @@ class Game:
         print("\nINVENTORY")
         weapon_data = item_data(p.weapon)
         armor_data = item_data(p.armor)
-        weapon_stats = [f"{weapon_data['attack']:+d} ATK"]
-        armor_stats = [f"{armor_data['defense']:+d} DEF"]
+        weapon_level = p.equipment_upgrades.get(p.weapon, 0)
+        armor_level = p.equipment_upgrades.get(p.armor, 0)
+        weapon_stats = [f"{weapon_data['attack'] + weapon_level:+d} ATK"]
+        armor_stats = [f"{armor_data['defense'] + armor_level:+d} DEF"]
         for data, stats in ((weapon_data, weapon_stats), (armor_data, armor_stats)):
             if data.get("attack") and stats is not weapon_stats:
                 stats.append(f"{data['attack']:+d} ATK")
@@ -765,6 +767,11 @@ class Game:
                 modifiers = []
                 for stat, label in (("attack", "ATK"), ("defense", "DEF"), ("max_hp", "max HP"), ("max_mp", "max MP")):
                     value = data.get(stat, 0)
+                    if stat in ("attack", "defense"):
+                        value += p.equipment_upgrades.get(name, 0) if (
+                            (stat == "attack" and data["kind"] == "weapon") or
+                            (stat == "defense" and data["kind"] == "armor")
+                        ) else 0
                     if value:
                         modifiers.append(f"{value:+d} {label}" if stat in ("attack", "defense") else f"+{value} {label}")
                 if data.get("crit_chance"):
