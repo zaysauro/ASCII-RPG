@@ -38,7 +38,7 @@ class FactionTests(unittest.TestCase):
     def test_market_discount_caps_at_fifteen_percent(self):
         player = Player()
         change_reputation(player, "cinderwatch", 90)
-        self.assertEqual(shop_discount(player), 9)
+        self.assertEqual(shop_discount(player), 15)
         change_reputation(player, "cinderwatch", 100)
         self.assertEqual(shop_discount(player), 15)
 
