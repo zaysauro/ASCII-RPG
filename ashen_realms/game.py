@@ -686,14 +686,25 @@ class Game:
         print("\nINVENTORY")
         weapon_data = item_data(p.weapon)
         armor_data = item_data(p.armor)
-        print(f"Equipped weapon: {p.weapon} [{RARITY_LABELS.get(weapon_data.get('rarity'), 'COMMON')}] (+{weapon_data['attack']} ATK)")
-        print(f"Equipped armor:  {p.armor} [{RARITY_LABELS.get(armor_data.get('rarity'), 'COMMON')}] (+{armor_data['defense']} DEF)")
+        weapon_stats = [f"{weapon_data['attack']:+d} ATK"]
+        armor_stats = [f"{armor_data['defense']:+d} DEF"]
+        for data, stats in ((weapon_data, weapon_stats), (armor_data, armor_stats)):
+            if data.get("attack") and stats is not weapon_stats:
+                stats.append(f"{data['attack']:+d} ATK")
+            if data.get("defense") and stats is not armor_stats:
+                stats.append(f"{data['defense']:+d} DEF")
+            if data.get("max_hp"):
+                stats.append(f"+{data['max_hp']} max HP")
+            if data.get("max_mp"):
+                stats.append(f"+{data['max_mp']} max MP")
+        print(f"Equipped weapon: {p.weapon} [{RARITY_LABELS.get(weapon_data.get('rarity'), 'COMMON')}] ({', '.join(weapon_stats)})")
+        print(f"Equipped armor:  {p.armor} [{RARITY_LABELS.get(armor_data.get('rarity'), 'COMMON')}] ({', '.join(armor_stats)})")
         if weapon_data.get("crit_chance"):
             print(f"  Passive: +{int(weapon_data['crit_chance'] * 100)}% critical chance")
         if armor_data.get("damage_reduction"):
             print(f"  Passive: {int(armor_data['damage_reduction'] * 100)}% damage resistance")
-        if armor_data.get("max_hp") or armor_data.get("max_mp"):
-            print(f"  Vitality: +{armor_data.get('max_hp', 0)} max HP / +{armor_data.get('max_mp', 0)} max MP")
+        if armor_data.get("mp_resistance"):
+            print(f"  Passive: {int(armor_data['mp_resistance'] * 100)}% curse resistance")
         print(f"Potions: {p.potions} | Gold: {p.gold}")
         relic_name = RELICS[p.equipped_relic]["name"] if p.equipped_relic in RELICS else "None"
         print("Equipped relic: " + relic_name)
@@ -703,19 +714,19 @@ class Game:
         else:
             for index, name in enumerate(p.inventory, 1):
                 data = item_data(name)
-                bonus = f"+{data['attack']} ATK" if data["kind"] == "weapon" else f"+{data['defense']} DEF"
-                rarity = RARITY_LABELS.get(data.get("rarity"), "COMMON")
-                passives = []
+                modifiers = []
+                for stat, label in (("attack", "ATK"), ("defense", "DEF"), ("max_hp", "max HP"), ("max_mp", "max MP")):
+                    value = data.get(stat, 0)
+                    if value:
+                        modifiers.append(f"{value:+d} {label}" if stat in ("attack", "defense") else f"+{value} {label}")
                 if data.get("crit_chance"):
-                    passives.append(f"+{int(data['crit_chance'] * 100)}% crit")
+                    modifiers.append(f"+{int(data['crit_chance'] * 100)}% crit")
                 if data.get("damage_reduction"):
-                    passives.append(f"{int(data['damage_reduction'] * 100)}% resistance")
-                if data.get("max_hp"):
-                    passives.append(f"+{data['max_hp']} max HP")
-                if data.get("max_mp"):
-                    passives.append(f"+{data['max_mp']} max MP")
-                suffix = " | " + ", ".join(passives) if passives else ""
-                print(f"{index}) [{rarity}] {name} ({bonus}{suffix})")
+                    modifiers.append(f"{int(data['damage_reduction'] * 100)}% resistance")
+                if data.get("mp_resistance"):
+                    modifiers.append(f"{int(data['mp_resistance'] * 100)}% curse resistance")
+                rarity = RARITY_LABELS.get(data.get("rarity"), "COMMON")
+                print(f"{index}) [{rarity}] {name} ({', '.join(modifiers)})")
         if p.relics_owned:
             for index, relic_id in enumerate(p.relics_owned, 1):
                 relic = RELICS.get(relic_id)
