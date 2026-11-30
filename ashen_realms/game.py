@@ -19,7 +19,8 @@ W/A/S/D  Move       I  Inventory / equip
 G        Gather     B  Craft       K  Skills
 Z        Camp / rest
 Q        Quest      C  Character
-H        Help       SAVE  Save game
+L        Local rumor  H  Help
+SAVE     Save game
 X        Quit
 """
 
@@ -192,7 +193,7 @@ class Game:
         print("\nRUMORS OF " + REGION_NAMES[self.player.region].upper() + " — DAY " + str(rumor["day"]))
         print("\n" + rumor["title"].upper())
         print(rumor["text"])
-        input("\nPress Enter to return to the market...")
+        input("\nPress Enter to continue...")
 
     def traveling_merchant(self, caravan):
         print("\n" + caravan["name"] + " — Day " + str(caravan["day"]))
