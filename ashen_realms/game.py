@@ -6,7 +6,7 @@ from .entities import Player
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
 from .combat import random_enemy, player_damage, enemy_intent, resolve_enemy_intent, equipment_crit_chance, equipment_damage_reduction, equipment_mp_resistance
 from .progression import CLASSES, SKILLS, skill_damage
-from .items import ITEMS, item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS
+from .items import ITEMS, item_data, roll_loot, equip_item, boss_drop, RARITY_LABELS, ENCHANTMENTS, EQUIPMENT_SETS, equipment_set_bonus, identify_item, forge_upgrade, enchant_item
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
 from .environment import world_time, weather_for
 from .events import event_for, resolve_event
@@ -261,9 +261,39 @@ class Game:
             recipe = RECIPES[key]
             costs = ", ".join(f"{amount} {material}" for material, amount in recipe["cost"].items())
             print(f"{index}) {recipe['name']} — {costs}")
-        choice = input("Craft item number, or Enter to close: ").strip()
+        print("\nFORGE: F# upgrade | E# enchant | I# identify")
+        owned_gear = [p.weapon, p.armor] + list(p.inventory)
+        for index, name in enumerate(owned_gear, 1):
+            level = p.equipment_upgrades.get(name, 0)
+            enchant = p.equipment_enchantments.get(name)
+            state = []
+            if level:
+                state.append(f"FORGE +{level}")
+            if enchant:
+                state.append(ENCHANTMENTS[enchant]["name"])
+            marker = " [" + ", ".join(state) + "]" if state else ""
+            print(f"  {index}) {name}{marker}")
+        for index, name in enumerate(p.inventory, 1):
+            if name in p.unidentified_items:
+                print(f"  I{index}) Identify {name} — 1 crystal + 1 herb")
+        choice = input("Craft #, F# forge, E# enchant, I# identify, or Enter: ").strip().lower()
         if choice.isdigit() and 1 <= int(choice) <= len(recipe_keys):
             success, message = craft(p, recipe_keys[int(choice) - 1])
+            self.say(message)
+        elif len(choice) > 1 and choice[0] in ("f", "e", "i") and choice[1:].isdigit():
+            index = int(choice[1:]) - 1
+            if choice[0] == "i":
+                candidates = [name for name in p.inventory if name in p.unidentified_items]
+                if 0 <= index < len(candidates):
+                    success, message = identify_item(p, candidates[index])
+                else:
+                    success, message = False, "No unidentified item at that index."
+            else:
+                if 0 <= index < len(owned_gear):
+                    action = forge_upgrade if choice[0] == "f" else enchant_item
+                    success, message = action(p, owned_gear[index])
+                else:
+                    success, message = False, "No equipment at that index."
             self.say(message)
         input("Press Enter...")
 
@@ -611,7 +641,8 @@ class Game:
                 loot = roll_loot()
                 if loot and loot not in self.player.inventory and loot not in (self.player.weapon, self.player.armor):
                     self.player.inventory.append(loot)
-                    self.say(f"LOOT: {loot} dropped. Check your inventory.")
+                    self.player.unidentified_items.append(loot)
+                    self.say("UNIDENTIFIED LOOT: something valuable was recovered. Take it to the Cinderwatch workbench.")
             return True
 
     def use_skill(self, enemy):
