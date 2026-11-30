@@ -98,8 +98,8 @@ class Player:
                 values[key] = default
         if not isinstance(values["relics_owned"], list):
             values["relics_owned"] = []
-        values["relics_owned"] = list(dict.fromkeys(str(item) for item in values["relics_owned"] if isinstance(item, str)))
-        if not isinstance(values["equipped_relic"], str) or values["equipped_relic"] not in ("", "emberheart", "fenwhisper", "warden_sigil"):
+        values["relics_owned"] = list(dict.fromkeys(item for item in values["relics_owned"] if item in ("emberheart", "fenwhisper", "warden_sigil")) )
+        if not isinstance(values["equipped_relic"], str) or values["equipped_relic"] not in values["relics_owned"]:
             values["equipped_relic"] = ""
         try:
             values["world_tick"] = max(0, int(values.get("world_tick", 0)))
