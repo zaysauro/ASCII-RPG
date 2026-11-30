@@ -60,6 +60,8 @@ ELEMENTAL_PROFILES = {
     "drowned sentinel": {"weak": ("storm",), "resist": ("frost",)},
     "ashen warden": {"weak": ("storm",), "resist": ("flame",)},
     "fen-crowned regent": {"weak": ("flame",), "resist": ("frost",)},
+    "heartwood stag": {"weak": ("flame",), "resist": ("storm",)},
+    "mirebound colossus": {"weak": ("storm",), "resist": ("frost",)},
 }
 
 
