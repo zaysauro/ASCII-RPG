@@ -44,6 +44,12 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
+## Features in v0.14.0 (in progress)
+- Elemental weapon enchantments: Flame, Frost, Storm and Venom; damage rises against matching weaknesses and falls against resistances
+- Regional creatures and both major bosses have elemental profiles; unknown enemies remain neutral
+- Persistent Bestiary records defeated creature counts and reveals known elemental weaknesses/resistances from inventory (B)
+- Bestiary and expanded enchantment state migrate safely from older saves
+
 ## Features in v0.13.0 (in progress)
 - Three equipment sets activate bonuses only when both named weapon and armor pieces are equipped: Frontier Scout, Ashen Warden and Blackfen Regent
 - The Cinderwatch workbench can forge owned weapons and armor up to +3 using escalating ore and crystal costs
@@ -196,4 +202,6 @@ python3 -m unittest discover -s tests -v
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
 - [x] 0.9 foundation: daily NPC schedules and time-aware dialogue
 - [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [x] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward\n- [x] 0.11: telegraphed enemy attacks, boss patterns and defensive combat
-- [ ] 0.12: rarity equipment, passive combat modifiers and unique boss trophies
+- [x] 0.12: rarity equipment, passive combat modifiers and unique boss trophies
+- [x] 0.13: equipment sets, forging, identification and enchantments
+- [ ] 0.14: elemental combat, regional weaknesses and persistent Bestiary
