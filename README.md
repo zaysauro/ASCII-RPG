@@ -111,6 +111,7 @@ ashen_realms/
   environment.py
   events.py
   merchants.py
+  npcs.py
   splash.py
   progression.py
   game.py
