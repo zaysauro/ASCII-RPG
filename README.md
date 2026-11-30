@@ -41,6 +41,12 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
+## Features in v0.9.0 (in progress)
+- Deterministic daily schedules for the Cinderwatch keeper, Ashenwood ranger and Blackfen herbalist
+- NPC availability changes with the in-game clock; characters leave their stations during rest hours
+- Morning, daytime and evening greetings reflect each NPC's current routine
+- Existing quests remain compatible; schedules are derived from the saved world clock and require no save migration
+
 ## Features in v0.8.0 (in progress)
 - Wilderness camping on open ground, with a two-wood campfire cost
 - Rest advances the world clock by one hour and restores up to 12 HP and 4 MP
