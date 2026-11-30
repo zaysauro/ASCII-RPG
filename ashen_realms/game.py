@@ -18,7 +18,7 @@ from .relics import RELICS, equip_relic, unequip_relic
 from .blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
 
 HELP = """
-W/A/S/D  Move       I  Inventory / equip
+W/A/S/D  Move       I  Inventory / equip (B: bestiary)
 G        Gather     B  Workbench  K  Skills
 Z        Camp / rest
 Q        Quest      C  Character
@@ -623,6 +623,7 @@ class Game:
             return False
         else:
             self.say(f"{enemy.name} is slain. +{enemy.xp} XP, +{enemy.gold} gold.")
+            self.player.bestiary[enemy.name] = self.player.bestiary.get(enemy.name, 0) + 1
             self.player.gold += enemy.gold
             for msg in self.player.gain_xp(enemy.xp):
                 self.say(msg)
@@ -794,7 +795,21 @@ class Game:
                 if relic:
                     marker = " [EQUIPPED]" if p.equipped_relic == relic_id else ""
                     print(f"R{index}) {relic['name']} — {relic['description']}{marker}")
-        choice = input("Equip item number, R# for relic, U to unequip relic, or Enter: ").strip().lower()
+        choice = input("Equip item number, R# relic, U unequip, B bestiary, or Enter: ").strip().lower()
+        if choice == "b":
+            print("\nBESTIARY — KNOWN CREATURES")
+            if not p.bestiary:
+                print("No creatures recorded yet.")
+            else:
+                from .combat import enemy_element_profile
+                for creature, count in sorted(p.bestiary.items()):
+                    profile = enemy_element_profile(type("BestiaryEnemy", (), {"name": creature})())
+                    clues = []
+                    if profile["weak"]:
+                        clues.append("weak: " + ", ".join(profile["weak"]))
+                    if profile["resist"]:
+                        clues.append("resists: " + ", ".join(profile["resist"]))
+                    print(f"{creature} — defeated {count} time(s)" + (" | " + "; ".join(clues) if clues else " | no field notes"))
         if choice.isdigit() and 1 <= int(choice) <= len(p.inventory):
             self.equip(p.inventory[int(choice) - 1])
         elif choice.startswith("r") and choice[1:].isdigit():
