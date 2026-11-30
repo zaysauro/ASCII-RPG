@@ -503,6 +503,16 @@ class CoreTests(unittest.TestCase):
             reduced_damage, _, _ = resolve_enemy_intent(armored, enemy, "attack")
         self.assertLess(reduced_damage, raw_damage)
 
+    def test_armor_curse_resistance_reduces_mana_drain(self):
+        from unittest.mock import patch
+        player = Player(mp=8, inventory=["Fenweave vest"])
+        equip_item(player, "Fenweave vest")
+        enemy = Enemy("Hexer", 10, 6, 0, 1, 1)
+        with patch("ashen_realms.combat.random.randint", return_value=0):
+            _, _, drained = resolve_enemy_intent(player, enemy, "hex")
+        self.assertEqual(drained, 2)
+        self.assertEqual(player.mp, 6)
+
     def test_field_loot_can_drop_the_new_rare_equipment(self):
         from unittest.mock import patch
         with patch("ashen_realms.items.random.random", return_value=0.0), patch("ashen_realms.items.random.choices", return_value=["Fenfang blade"]):
