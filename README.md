@@ -44,8 +44,10 @@ python3 main.py
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
 ## Features in v0.9.0 (in progress)
-- Seeded procedural Sunken Sepulchre route with seven chambers, connected map, battle rooms, caches, traps and lore
-- Dungeon layout and room rewards are reproducible from the world seed; the Ashen Warden remains the final boss
+- Three-depth Sunken Sepulchre expedition with seven chambers per floor, seeded layouts, battle rooms, caches, traps and lore
+- Each depth has a deterministic layout derived from the world seed; the Ashen Warden guards the third depth
+- Progress is automatically saved after resolved rooms, allowing an expedition to resume after defeat or quitting between rooms
+- Treasure rewards and trap damage scale with dungeon depth; the final Warden gains health, attack and rewards
 - Caches award gold and occasional potions; traps deal bounded damage and cannot reduce the player below 1 HP
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
