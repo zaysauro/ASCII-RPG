@@ -41,3 +41,75 @@ def enemy_turn(player, enemy):
         return damage, f"{enemy.name} releases a curse for {damage} damage."
     damage = enemy_damage(player, enemy)
     return damage, f"{enemy.name} hits you for {damage}."
+
+INTENT_LABELS = {
+    "attack": "is watching for an opening",
+    "lunge": "is preparing a lunging strike",
+    "feint": "is shifting into a deceptive stance",
+    "hex": "is gathering a mana-draining curse",
+    "bash": "is winding up a shield bash",
+    "heavy": "is raising its weapon for a crushing blow",
+    "sweep": "is drawing the tide into a wide sweep",
+    "surge": "is summoning a surge of black water",
+    "gravebrand": "is tracing a burning rune in the air",
+    "oathbreaker": "is bracing for an oathbreaker charge",
+}
+
+
+def enemy_intent(enemy):
+    """Describe the next enemy action so the player can react before it resolves."""
+    turn = getattr(enemy, "combat_turn", 0)
+    name = enemy.name.lower()
+    if "fen-crowned regent" in name:
+        pattern = ("sweep", "hex", "surge")
+        intent = pattern[turn % len(pattern)]
+    elif "ashen warden" in name:
+        pattern = ("gravebrand", "heavy", "hex")
+        intent = pattern[turn % len(pattern)]
+    elif "mired knight" in name:
+        pattern = ("oathbreaker", "bash", "heavy")
+        intent = pattern[turn % len(pattern)]
+    elif enemy.ai == "caster":
+        intent = "hex" if turn % 2 == 0 else "attack"
+    elif enemy.ai == "tactical":
+        intent = "feint" if turn % 2 == 0 else "attack"
+    elif enemy.ai == "guarded":
+        intent = "bash" if turn % 3 == 0 else "attack"
+    else:
+        intent = "lunge" if turn % 3 == 0 else "attack"
+    return {"kind": intent, "label": INTENT_LABELS[intent], "special": intent != "attack"}
+
+
+def resolve_enemy_intent(player, enemy, intent, guarding=False):
+    """Resolve a previously telegraphed action. Returns HP damage, message and MP drain."""
+    kind = intent["kind"] if isinstance(intent, dict) else str(intent)
+    defense = player.defense
+    bonus = 0
+    mp_drain = 0
+    if kind in ("heavy", "sweep", "surge", "gravebrand", "oathbreaker"):
+        bonus = 4
+    elif kind == "lunge":
+        bonus = 2
+    elif kind == "feint":
+        defense = max(0, defense - 2)
+    elif kind == "hex":
+        mp_drain = min(player.mp, 3)
+    elif kind == "bash":
+        bonus = 1
+    raw = max(1, enemy.attack + random.randint(-1, 2) - defense + bonus)
+    if guarding:
+        raw = max(0, raw // 3)
+        mp_drain = (mp_drain + 1) // 2
+    player.mp = max(0, player.mp - mp_drain)
+    damage = raw
+    if kind == "attack":
+        message = f"{enemy.name} hits you for {damage}."
+    elif kind == "hex":
+        message = f"{enemy.name} releases a draining hex for {damage} damage and {mp_drain} MP."
+    else:
+        message = f"{enemy.name} uses {kind.replace('_', ' ')} for {damage} damage."
+    if guarding:
+        message += " Your guard absorbs most of the impact."
+    enemy.combat_turn = getattr(enemy, "combat_turn", 0) + 1
+    return damage, message, mp_drain
+
