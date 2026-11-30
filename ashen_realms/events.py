@@ -8,15 +8,25 @@ EVENTS = (
     {"key": "old_waystone", "name": "Forgotten waystone", "message": "A forgotten waystone hums beneath your hand. Its warmth closes your wounds.", "hp": 8},
 )
 
+RARE_EVENTS = (
+    {"key": "starfall", "name": "The Starfall Scar", "message": "A shard of fallen starlight lies embedded in the black earth.", "gold": (8, 14), "resource": ("crystal", 2, 3), "rarity": "rare"},
+    {"key": "sealed_coffer", "name": "The Sealed King's Coffer", "message": "Beneath a cairn, you uncover a royal coffer untouched by the ash.", "gold": (18, 26), "resource": ("ore", 2, 3), "rarity": "rare"},
+    {"key": "spirit_well", "name": "The Spirit Well", "message": "Pale fire dances above an ancient well. Its waters restore what the road has taken.", "hp": 14, "mp": 6, "resource": ("crystal", 1, 2), "rarity": "rare"},
+)
+
 
 def event_for(seed, tick, region):
     """Return the same possible event for each 3-hour world-time window."""
     slot = max(0, int(tick)) // 18
     region_offset = 0 if region == "ashenwood" else 15401
     rng = random.Random(int(seed) + slot * 65537 + region_offset)
-    if rng.random() >= 0.32:
-        return None
-    event = dict(rng.choice(EVENTS))
+    roll = rng.random()
+    if roll < 0.045:
+        event = dict(rng.choice(RARE_EVENTS))
+    elif roll < 0.365:
+        event = dict(rng.choice(EVENTS))
+    else:
+        return None)
     event["id"] = f"{region}:{slot}:{event['key']}"
     return event
 
