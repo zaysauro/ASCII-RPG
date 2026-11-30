@@ -48,6 +48,7 @@ python3 main.py
 - Elemental weapon enchantments: Flame, Frost, Storm and Venom; damage rises against matching weaknesses and falls against resistances
 - Regional creatures and both major bosses have elemental profiles; unknown enemies remain neutral
 - Persistent Bestiary records defeated creature counts and reveals known elemental weaknesses/resistances from inventory (B)
+- Seeded rare royal treasure chambers can appear in the Sunken Sepulchre, yielding a unique Cinderstaff and bonus crystals; duplicate unique gear converts to ore
 - Bestiary and expanded enchantment state migrate safely from older saves
 
 ## Features in v0.13.0 (in progress)
