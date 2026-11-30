@@ -121,7 +121,7 @@ def enchant_item(player, name):
     player.resources["herbs"] -= 1
     affix = random.choice(list(ENCHANTMENTS))
     player.equipment_enchantments[name] = affix
-    if affix == "vital" and name == player.armor:
+    if affix == "vital" and name in (player.weapon, player.armor):
         player.max_hp += 3
         player.hp = min(player.max_hp, player.hp + 3)
     return True, f"{name} gained the {ENCHANTMENTS[affix]['name']} enchantment."
