@@ -11,6 +11,8 @@ EVENTS = (
 RARE_EVENTS = (
     {"key": "starfall", "name": "The Starfall Scar", "message": "A shard of fallen starlight lies embedded in the black earth.", "gold": (8, 14), "resource": ("crystal", 2, 3), "rarity": "rare"},
     {"key": "sealed_coffer", "name": "The Sealed King's Coffer", "message": "Beneath a cairn, you uncover a royal coffer untouched by the ash.", "gold": (18, 26), "resource": ("ore", 2, 3), "rarity": "rare"},
+    {"key": "heartwood_champion", "name": "The Heartwood Stag", "message": "A crown of ember-lit branches parts the dead trees. The ancient guardian has found you.", "rarity": "rare", "boss": {"name": "Heartwood Stag", "hp": 58, "attack": 11, "defense": 4, "xp": 55, "gold": 35, "glyph": "H", "ai": "guarded"}},
+    {"key": "mire_colossus", "name": "The Mirebound Colossus", "message": "The marsh floor ruptures. A drowned giant rises, dragging chains of black iron.", "rarity": "rare", "boss": {"name": "Mirebound Colossus", "hp": 76, "attack": 13, "defense": 5, "xp": 75, "gold": 48, "glyph": "M", "ai": "caster"}},
     {"key": "spirit_well", "name": "The Spirit Well", "message": "Pale fire dances above an ancient well. Its waters restore what the road has taken.", "hp": 14, "mp": 6, "resource": ("crystal", 1, 2), "rarity": "rare"},
 )
 
