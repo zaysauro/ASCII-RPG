@@ -11,6 +11,7 @@ from ashen_realms.environment import world_time, weather_for
 from ashen_realms.events import event_for, resolve_event
 from ashen_realms.camping import camp
 from ashen_realms.merchants import merchant_for
+from ashen_realms.npcs import npc_schedule
 
 
 class CoreTests(unittest.TestCase):
@@ -263,6 +264,34 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(restored.world_events_seen, player.world_events_seen)
         legacy = Player.from_dict({"name": "Old save"})
         self.assertEqual(legacy.world_events_seen, [])
+
+
+    def test_keeper_follows_a_daily_schedule(self):
+        night = npc_schedule("keeper", 0)
+        morning = npc_schedule("keeper", 36)
+        evening = npc_schedule("keeper", 108)
+        self.assertFalse(night["available"])
+        self.assertTrue(morning["available"])
+        self.assertTrue(evening["available"])
+        self.assertIn("lanterns", morning["activity"])
+        self.assertNotEqual(morning["greeting"], evening["greeting"])
+
+    def test_ranger_and_herbalist_have_distinct_hours(self):
+        self.assertFalse(npc_schedule("ranger", 24)["available"])
+        self.assertTrue(npc_schedule("ranger", 30)["available"])
+        self.assertFalse(npc_schedule("ranger", 120)["available"])
+        self.assertTrue(npc_schedule("herbalist", 108)["available"])
+        self.assertFalse(npc_schedule("herbalist", 114)["available"])
+
+    def test_npc_routines_are_deterministic_and_include_day(self):
+        first = npc_schedule("herbalist", 300)
+        self.assertEqual(first, npc_schedule("herbalist", 300))
+        self.assertEqual(first["day"], 3)
+        self.assertEqual(first["id"], "herbalist")
+
+    def test_unknown_npc_schedule_is_rejected(self):
+        with self.assertRaises(ValueError):
+            npc_schedule("unknown", 36)
 
 
 if __name__ == "__main__":
