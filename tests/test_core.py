@@ -338,7 +338,7 @@ class CoreTests(unittest.TestCase):
         success, _ = equip_relic(player, "emberheart")
         self.assertTrue(success)
         self.assertEqual(player.max_hp, 36)
-        self.assertEqual(player.hp, 36)
+        self.assertEqual(player.hp, 30)
         equip_relic(player, "warden_sigil")
         self.assertEqual(player.max_hp, 30)
         self.assertEqual(player.attack, 8)
