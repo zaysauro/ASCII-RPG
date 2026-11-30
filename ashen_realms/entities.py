@@ -42,6 +42,10 @@ class Player:
     sepulchre_room_index: int = 0
     relics_owned: list = field(default_factory=list)
     equipped_relic: str = ""
+    reliquary_room_index: int = 0
+    reliquary_key: bool = False
+    reliquary_secret_found: bool = False
+    reliquary_cleared: bool = False
 
     def to_dict(self):
         return asdict(self)
@@ -62,6 +66,8 @@ class Player:
             "ashwood_kills": 0, "wardens_quest_taken": False, "wardens_quest_done": False,
             "sepulchre_depth": 1, "sepulchre_room_index": 0,
             "relics_owned": [], "equipped_relic": "",
+            "reliquary_room_index": 0, "reliquary_key": False,
+            "reliquary_secret_found": False, "reliquary_cleared": False,
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
@@ -98,9 +104,18 @@ class Player:
                 values[key] = default
         if not isinstance(values["relics_owned"], list):
             values["relics_owned"] = []
-        values["relics_owned"] = list(dict.fromkeys(item for item in values["relics_owned"] if item in ("emberheart", "fenwhisper", "warden_sigil")) )
+        values["relics_owned"] = list(dict.fromkeys(
+            item for item in values["relics_owned"]
+            if item in ("emberheart", "fenwhisper", "warden_sigil", "mireglass_crown")
+        ))
         if not isinstance(values["equipped_relic"], str) or values["equipped_relic"] not in values["relics_owned"]:
             values["equipped_relic"] = ""
+        try:
+            values["reliquary_room_index"] = max(0, min(7, int(values.get("reliquary_room_index", 0))))
+        except (TypeError, ValueError):
+            values["reliquary_room_index"] = 0
+        for key in ("reliquary_key", "reliquary_secret_found", "reliquary_cleared"):
+            values[key] = bool(values.get(key, False))
         try:
             values["world_tick"] = max(0, int(values.get("world_tick", 0)))
         except (TypeError, ValueError):
