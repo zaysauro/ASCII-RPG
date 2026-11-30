@@ -44,9 +44,12 @@ python3 main.py
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
 ## Features in v0.9.0 (in progress)
+- Seeded procedural Sunken Sepulchre route with seven chambers, connected map, battle rooms, caches, traps and lore
+- Dungeon layout and room rewards are reproducible from the world seed; the Ashen Warden remains the final boss
+- Caches award gold and occasional potions; traps deal bounded damage and cannot reduce the player below 1 HP
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
-- Three repeatable-style faction paths are represented by distinct contracts: The Ashen Relic, The Old Patrol and A Quieter Fen
+- Three faction-linked quest paths are represented by distinct contracts: The Ashen Relic, The Old Patrol and A Quieter Fen
 - Completing The Ashen Relic grants Cinderwatch reputation; The Old Patrol grants Ashenwood Wardens reputation; A Quieter Fen grants Blackfen Kin reputation
 - Positive Cinderwatch standing unlocks up to 15% market discounts
 - Reputation and Ashenwood patrol progress are persisted in saves; older saves migrate with neutral standings
