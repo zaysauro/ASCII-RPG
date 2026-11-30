@@ -4,7 +4,7 @@ import random
 from .config import TITLE, SAVE_PATH
 from .entities import Player
 from .world import build_world, draw_world, can_walk, reveal_area, REGION_NAMES
-from .combat import random_enemy, player_damage, enemy_damage, enemy_turn
+from .combat import random_enemy, player_damage, enemy_damage, enemy_intent, resolve_enemy_intent
 from .progression import CLASSES, SKILLS, skill_damage
 from .items import ITEMS, item_data, roll_loot
 from .crafting import RESOURCE_TILES, RECIPES, harvest, craft
@@ -541,10 +541,13 @@ class Game:
         enemy = enemy_override or random_enemy(self.player.region)
         self.say(f"A {enemy.name} emerges from the mist!")
         while enemy.hp > 0 and self.player.hp > 0:
+            intent = enemy_intent(enemy)
             self.render()
             print(f"\nA {enemy.name} ({enemy.hp} HP) blocks your path.")
-            print("[A] Attack  [S] Skill  [P] Potion  [R] Run")
+            print("INTENT: " + intent["label"] + (" [SPECIAL]" if intent["special"] else ""))
+            print("[A] Attack  [S] Skill  [P] Potion  [G] Guard  [R] Run")
             action = input("> ").strip().lower()
+            guarding = action == "g"
             if action == "a":
                 damage = player_damage(self.player, enemy)
                 enemy.hp -= damage
@@ -563,19 +566,21 @@ class Game:
                 healed = min(15, self.player.max_hp - self.player.hp)
                 self.player.hp += healed
                 self.say(f"You recover {healed} HP.")
+            elif guarding:
+                self.say("You brace yourself and prepare to absorb the incoming attack.")
             elif action == "r" and not force:
                 if random.random() < 0.65:
                     self.say("You escape into the fog.")
                     return
                 self.say("You fail to escape!")
             else:
-                self.say("You cannot flee from this encounter.")
+                self.say("Choose attack, skill, potion, guard or run.")
                 continue
             if enemy.hp > 0:
                 self.tick_enemy_effects(enemy)
                 if enemy.hp <= 0:
                     break
-                damage, message = enemy_turn(self.player, enemy)
+                damage, message, _ = resolve_enemy_intent(self.player, enemy, intent, guarding=guarding)
                 self.player.hp -= damage
                 self.say(message)
         if self.player.hp <= 0:
