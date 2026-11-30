@@ -12,6 +12,8 @@ def reputation_value(player, faction):
     if faction not in FACTIONS:
         raise ValueError("Unknown faction: " + str(faction))
     reputations = getattr(player, "faction_reputation", {})
+    if not isinstance(reputations, dict):
+        return 0
     try:
         return max(MIN_REPUTATION, min(MAX_REPUTATION, int(reputations.get(faction, 0))))
     except (TypeError, ValueError):
@@ -49,4 +51,4 @@ def standing_for(value):
 def shop_discount(player, faction="cinderwatch"):
     """Return a percentage discount based on positive local reputation."""
     value = reputation_value(player, faction)
-    return min(15, value // 10) if value > 0 else 0
+    return min(15, value // 5) if value > 0 else 0
