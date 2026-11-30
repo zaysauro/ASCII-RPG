@@ -98,6 +98,12 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.sepulchre_depth, 3)
         self.assertEqual(player.sepulchre_room_index, 0)
 
+    def test_dungeon_progress_survives_save_roundtrip(self):
+        player = Player(sepulchre_depth=2, sepulchre_room_index=4)
+        restored = Player.from_dict(player.to_dict())
+        self.assertEqual(restored.sepulchre_depth, 2)
+        self.assertEqual(restored.sepulchre_room_index, 4)
+
     def test_dungeon_map_displays_route_markers(self):
         rendered = render_sepulchre_map(generate_sepulchre(912))
         for marker in ("E", "!", "$", "^", "?", "W", "="):
