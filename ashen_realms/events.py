@@ -26,7 +26,7 @@ def event_for(seed, tick, region):
     elif roll < 0.365:
         event = dict(rng.choice(EVENTS))
     else:
-        return None)
+        return None
     event["id"] = f"{region}:{slot}:{event['key']}"
     return event
 
