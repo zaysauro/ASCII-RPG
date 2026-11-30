@@ -57,6 +57,13 @@ def generate_sepulchre(seed, depth=3):
         if kind == "cache":
             room["gold"] = rng.randint(12, 24)
             room["potions"] = 1 if rng.random() < 0.45 else 0
+            room["treasure"] = rng.random() < 0.28
+            if room["treasure"]:
+                room["name"] = "THE KING'S FORGOTTEN TREASURY"
+                room["description"] = "A sealed royal coffer glimmers beneath a layer of black dust."
+                room["glyph"] = "$"
+                room["treasure_item"] = "Cinderstaff"
+                room["bonus_crystal"] = rng.randint(1, 2)
         elif kind == "trap":
             room["damage"] = rng.randint(3, 7)
         rooms.append(room)
