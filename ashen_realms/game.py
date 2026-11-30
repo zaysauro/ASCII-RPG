@@ -534,7 +534,6 @@ class Game:
         p.reliquary_cleared = True
         if "mireglass_crown" not in p.relics_owned:
             p.relics_owned.append("mireglass_crown")
-        p.gold += 60
         self.say("The Mireglass Crown is yours. The Blackfen remembers your name.")
         self.save(announce=False)
 
