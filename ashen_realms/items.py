@@ -17,7 +17,6 @@ ITEMS = {
     "Cinderstaff": {"kind": "weapon", "attack": 2, "defense": 0, "price": 0, "rarity": "epic", "max_mp": 3},
     "Patched hide": {"kind": "armor", "attack": 0, "defense": 1, "price": 10, "rarity": "common"},
     "Reedscale mail": {"kind": "armor", "attack": 0, "defense": 2, "price": 0, "rarity": "rare", "max_hp": 4, "damage_reduction": 0.04},
-    "Warden plate (relic-forged)": {"kind": "armor", "attack": 0, "defense": 4, "price": 0, "rarity": "epic", "max_hp": 3, "damage_reduction": 0.06},
     "Regent mantle": {"kind": "armor", "attack": 0, "defense": 3, "price": 0, "rarity": "legendary", "max_mp": 6, "damage_reduction": 0.08, "mp_resistance": 0.15},
 }
 STARTING_GEAR = {
