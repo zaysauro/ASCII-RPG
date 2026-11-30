@@ -15,6 +15,7 @@ from .merchants import merchant_for
 from .npcs import npc_schedule, rumor_for
 from .factions import FACTIONS, change_reputation, reputation_value, standing_for, shop_discount
 from .relics import RELICS, equip_relic, unequip_relic
+from .blackfen_dungeon import generate_reliquary, reliquary_enemy
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -104,7 +105,7 @@ class Game:
         self.player.explored_tiles[self.player.region] = sorted(known)
         print(draw_world(self.worlds[self.player.region], self.player, known, radius=radius))
         print("-" * 55)
-        print(" @ You V Village C Catacombs S Shrine >/< Region gate")
+        print(" @ You V Village C Catacombs S Shrine D Blackfen Reliquary >/< Region gate")
         print(" R Ranger  H Herbalist  w Wood  o Ore  h Herbs  c Crystal")
         print(" T Trees  M Marsh  # Wall")
         print(" Blank = undiscovered  lowercase letters = remembered landmarks")
@@ -138,6 +139,8 @@ class Game:
             self.ranger()
         elif tile == "H":
             self.herbalist()
+        elif tile == "D":
+            self.blackfen_reliquary()
         elif tile in RESOURCE_TILES:
             node = RESOURCE_TILES[tile]
             self.say(node["name"] + " deposit found. Press G to gather.")
@@ -469,6 +472,69 @@ class Game:
             self.say("THE ASHEN RELIC is yours. Return to the keeper.")
             self.save(announce=False)
             return
+
+
+    def blackfen_reliquary(self):
+        """Run the separate Blackfen expedition with resumable room-level checkpoints."""
+        p = self.player
+        if p.region != "blackfen":
+            self.say("The Reliquary entrance lies somewhere beneath the Blackfen.")
+            return
+        if p.reliquary_cleared:
+            self.say("The Reliquary is silent. The Mireglass Crown remains yours.")
+            return
+        rooms = generate_reliquary(p.world_seed)
+        self.say("THE BLACKFEN RELIQUARY — the drowned door closes behind you.")
+        self.save(announce=False)
+        while p.reliquary_room_index < len(rooms) - 1:
+            room = rooms[p.reliquary_room_index]
+            self.say(room["name"] + ": " + room["description"])
+            if room["kind"] == "battle":
+                if not self.encounter(force=True, enemy_override=reliquary_enemy("battle")):
+                    self.save(announce=False)
+                    return
+            elif room["kind"] == "key":
+                p.reliquary_key = True
+                self.say("You take the Thorn Key. Its teeth move like tiny roots.")
+            elif room["kind"] == "secret":
+                answer = input("Search the hidden seam? [y/N] ").strip().lower()
+                if answer == "y" and not p.reliquary_secret_found:
+                    p.reliquary_secret_found = True
+                    p.gold += 22
+                    p.resources["crystal"] = p.resources.get("crystal", 0) + 1
+                    self.say("A concealed reliquary yields 22 gold and 1 crystal.")
+                else:
+                    self.say("The roots close over the seam.")
+            elif room["kind"] == "trap":
+                damage = min(room["damage"], max(0, p.hp - 1))
+                p.hp -= damage
+                self.say("Black water lashes upward. You lose " + str(damage) + " HP.")
+            elif room["kind"] == "miniboss":
+                if not self.encounter(force=True, enemy_override=reliquary_enemy("miniboss")):
+                    self.save(announce=False)
+                    return
+            elif room["kind"] == "locked":
+                if not p.reliquary_key:
+                    self.say("The Thorn Key is missing. The gate will not move.")
+                    self.save(announce=False)
+                    return
+                p.reliquary_key = False
+                self.say("The Thorn Key turns. The root-bound gate opens.")
+            p.reliquary_room_index += 1
+            self.save(announce=False)
+            input("Press Enter to continue...")
+        final_room = rooms[-1]
+        self.say(final_room["name"] + ": " + final_room["description"])
+        if not self.encounter(force=True, enemy_override=reliquary_enemy("boss")):
+            self.save(announce=False)
+            return
+        p.reliquary_room_index = len(rooms) - 1
+        p.reliquary_cleared = True
+        if "mireglass_crown" not in p.relics_owned:
+            p.relics_owned.append("mireglass_crown")
+        p.gold += 60
+        self.say("The Mireglass Crown is yours. The Blackfen remembers your name.")
+        self.save(announce=False)
 
     def encounter(self, force=False, enemy_override=None):
         enemy = enemy_override or random_enemy(self.player.region)
