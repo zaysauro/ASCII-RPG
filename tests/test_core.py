@@ -32,6 +32,7 @@ class CoreTests(unittest.TestCase):
         self.assertIn(rare["message"], message)
         self.assertGreater(player.gold, 12)
         self.assertGreater(player.resources.get("crystal", 0) + player.resources.get("ore", 0), 0)
+
     def test_player_levels_up(self):
         player = Player()
         self.assertTrue(player.gain_xp(20))
