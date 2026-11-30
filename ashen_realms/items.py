@@ -51,6 +51,9 @@ def apply_item_delta(player, old_name, new_name):
     for stat in ("attack", "defense", "max_hp", "max_mp"):
         old_value = int(old.get(stat, 0)) + equipment_upgrade_bonus(player, old_name, stat)
         new_value = int(new.get(stat, 0)) + equipment_upgrade_bonus(player, new_name, stat)
+        if stat == "max_hp":
+            old_value += 3 if player.equipment_enchantments.get(old_name) == "vital" else 0
+            new_value += 3 if player.equipment_enchantments.get(new_name) == "vital" else 0
         delta = new_value - old_value
         if stat in ("max_hp", "max_mp"):
             current = "hp" if stat == "max_hp" else "mp"
@@ -118,6 +121,44 @@ def enchant_item(player, name):
         player.max_hp += 3
         player.hp = min(player.max_hp, player.hp + 3)
     return True, f"{name} gained the {ENCHANTMENTS[affix]['name']} enchantment."
+
+
+def equipment_enchantment_bonus(player, slot, key):
+    name = getattr(player, slot)
+    affix = player.equipment_enchantments.get(name)
+    values = {
+        "keen": {"crit_chance": 0.05},
+        "warded": {"damage_reduction": 0.05},
+        "arcane": {"mp_resistance": 0.10},
+        "vital": {"max_hp": 3},
+    }
+    return values.get(affix, {}).get(key, 0)
+
+
+EQUIPMENT_SETS = {
+    "Frontier Scout": {
+        "weapon": "Ashwood bow", "armor": "Fenweave vest",
+        "description": "+1 DEF and +5% curse resistance",
+        "defense": 1, "mp_resistance": 0.05,
+    },
+    "Ashen Warden": {
+        "weapon": "Ashwarden greatsword", "armor": "Warden plate",
+        "description": "+2 ATK and +5% damage resistance",
+        "attack": 2, "damage_reduction": 0.05,
+    },
+    "Blackfen Regent": {
+        "weapon": "Fenfang blade", "armor": "Regent mantle",
+        "description": "+1 ATK and +1 DEF",
+        "attack": 1, "defense": 1,
+    },
+}
+
+
+def equipment_set_bonus(player):
+    for name, data in EQUIPMENT_SETS.items():
+        if player.weapon == data["weapon"] and player.armor == data["armor"]:
+            return {"name": name, **data}
+    return {}
 
 
 def equip_item(player, name):
