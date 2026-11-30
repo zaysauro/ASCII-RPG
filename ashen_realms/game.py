@@ -12,7 +12,7 @@ from .environment import world_time, weather_for
 from .events import event_for, resolve_event
 from .camping import camp
 from .merchants import merchant_for
-from .npcs import npc_schedule
+from .npcs import npc_schedule, rumor_for
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -169,6 +169,7 @@ class Game:
             keeper_state = "available" if keeper["available"] else "away until morning"
             print("4) Speak to the keeper (" + keeper_state + ")")
             print("5) Visit the Cinder Caravan" if caravan else "5) No traveling merchant today")
+            print("6) Hear a local rumor")
             print("Enter) Leave")
             choice = input("> ").strip().lower()
             if choice == "1":
@@ -181,8 +182,17 @@ class Game:
                 self.keeper_dialogue()
             elif choice == "5" and caravan:
                 self.traveling_merchant(caravan)
+            elif choice == "6":
+                self.settlement_rumor()
             else:
                 break
+
+    def settlement_rumor(self):
+        rumor = rumor_for(self.player.world_seed, self.player.world_tick, self.player.region)
+        print("\\nRUMORS OF " + REGION_NAMES[self.player.region].upper() + " — DAY " + str(rumor["day"]))
+        print("\\n" + rumor["title"].upper())
+        print(rumor["text"])
+        input("\\nPress Enter to return to the market...")
 
     def traveling_merchant(self, caravan):
         print("\n" + caravan["name"] + " — Day " + str(caravan["day"]))
