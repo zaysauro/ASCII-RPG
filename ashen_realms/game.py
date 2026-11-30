@@ -14,6 +14,7 @@ from .camping import camp
 from .merchants import merchant_for
 from .npcs import npc_schedule, rumor_for
 from .factions import FACTIONS, change_reputation, reputation_value, standing_for, shop_discount
+from .relics import RELICS, equip_relic, unequip_relic
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -434,6 +435,10 @@ class Game:
                     reward = f"The coffer yields {room['gold'] * depth} gold"
                     if room["potions"]:
                         reward += " and a healing potion"
+                    relic_id = ("emberheart", "fenwhisper", "warden_sigil")[depth - 1]
+                    if relic_id not in p.relics_owned:
+                        p.relics_owned.append(relic_id)
+                        reward += "; you discover " + RELICS[relic_id]["name"]
                     self.say(reward + ".")
                 elif room["kind"] == "trap":
                     damage = min(room["damage"] + depth - 1, max(0, p.hp - 1))
@@ -614,6 +619,14 @@ class Game:
         print(f"Equipped weapon: {p.weapon} (+{item_data(p.weapon)['attack']} ATK)")
         print(f"Equipped armor:  {p.armor} (+{item_data(p.armor)['defense']} DEF)")
         print(f"Potions: {p.potions} | Gold: {p.gold}")
+        relic_name = RELICS[p.equipped_relic]["name"] if p.equipped_relic in RELICS else "None"
+        print("Equipped relic: " + relic_name)
+        if p.relics_owned:
+            for index, relic_id in enumerate(p.relics_owned, 1):
+                relic = RELICS.get(relic_id)
+                if relic:
+                    marker = " [EQUIPPED]" if p.equipped_relic == relic_id else ""
+                    print(f"R{index}) {relic['name']} — {relic['description']}{marker}")
         print("Materials: " + " | ".join(f"{key} {p.resources.get(key, 0)}" for key in ("wood", "ore", "herbs", "crystal")))
         if not p.inventory:
             print("No unequipped equipment.")
@@ -622,11 +635,39 @@ class Game:
                 data = item_data(name)
                 bonus = f"+{data['attack']} ATK" if data["kind"] == "weapon" else f"+{data['defense']} DEF"
                 print(f"{index}) {name} ({bonus})")
-            choice = input("Equip item number, or Enter to close: ").strip()
+            choice = input("Equip item number, R# for relic, U to unequip relic, or Enter: ").strip().lower()
             if choice.isdigit() and 1 <= int(choice) <= len(p.inventory):
                 self.equip(p.inventory[int(choice) - 1])
                 input("Press Enter...")
                 return
+            if choice.startswith("r") and choice[1:].isdigit():
+                index = int(choice[1:]) - 1
+                if 0 <= index < len(p.relics_owned):
+                    _, message = equip_relic(p, p.relics_owned[index])
+                    self.say(message)
+                    input("Press Enter...")
+                    return
+            elif choice == "u":
+                _, message = unequip_relic(p)
+                self.say(message)
+                input("Press Enter...")
+                return
+        elif p.relics_owned:
+            choice = input("R to manage relics, or Enter to close: ").strip().lower()
+            if choice == "r":
+                for index, relic_id in enumerate(p.relics_owned, 1):
+                    relic = RELICS.get(relic_id)
+                    if relic:
+                        print(f"R{index}) {relic['name']} — {relic['description']}")
+                relic_choice = input("Relic number, or U to unequip: ").strip().lower()
+                if relic_choice.startswith("r") and relic_choice[1:].isdigit():
+                    index = int(relic_choice[1:]) - 1
+                    if 0 <= index < len(p.relics_owned):
+                        _, message = equip_relic(p, p.relics_owned[index])
+                        self.say(message)
+                elif relic_choice == "u":
+                    _, message = unequip_relic(p)
+                    self.say(message)
         input("\nPress Enter...")
 
     def character(self):
