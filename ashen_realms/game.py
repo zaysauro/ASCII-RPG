@@ -641,6 +641,15 @@ class Game:
         else:
             self.say(f"{enemy.name} is slain. +{enemy.xp} XP, +{enemy.gold} gold.")
             self.player.bestiary[enemy.name] = self.player.bestiary.get(enemy.name, 0) + 1
+            boss_faction = {
+                "heartwood stag": ("ashwardens", 15),
+                "mirebound colossus": ("fenfolk", 15),
+            }
+            for boss_name, (faction, reputation) in boss_faction.items():
+                if boss_name in enemy.name.lower():
+                    value, gained = change_reputation(self.player, faction, reputation)
+                    self.say(FACTIONS[faction]["name"] + " reputation +" + str(gained) + " (" + str(value) + ").")
+                    break
             self.player.gold += enemy.gold
             for msg in self.player.gain_xp(enemy.xp):
                 self.say(msg)
