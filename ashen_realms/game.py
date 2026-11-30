@@ -274,6 +274,7 @@ class Game:
             self.say("KEEPER: " + schedule["away"])
             return
         self.say(schedule["greeting"])
+        self.say(schedule["name"] + " is " + schedule["activity"] + ".")
         if self.player.relic_found:
             print("\nKEEPER: The Ashen Relic! You have returned a piece of our lost history.")
             input("Press Enter...")
@@ -308,6 +309,7 @@ class Game:
             self.say("HERBALIST: " + schedule["away"])
             return
         self.say(schedule["greeting"])
+        self.say(schedule["name"] + " is " + schedule["activity"] + ".")
         if p.herbs_quest_done:
             self.say("HERBALIST: The fen is quieter now. You have my thanks.")
         elif not p.herbs_quest_taken:
