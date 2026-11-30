@@ -12,6 +12,7 @@ from .environment import world_time, weather_for
 from .events import event_for, resolve_event
 from .camping import camp
 from .merchants import merchant_for
+from .npcs import npc_schedule
 
 HELP = """
 W/A/S/D  Move       I  Inventory / equip
@@ -164,7 +165,9 @@ class Game:
             print("1) Healing potion — 8 gold")
             print("2) Iron longsword — 28 gold")
             print("3) Leather armor — 24 gold")
-            print("4) Speak to the keeper")
+            keeper = npc_schedule("keeper", self.player.world_tick)
+            keeper_state = "available" if keeper["available"] else "away until morning"
+            print("4) Speak to the keeper (" + keeper_state + ")")
             print("5) Visit the Cinder Caravan" if caravan else "5) No traveling merchant today")
             print("Enter) Leave")
             choice = input("> ").strip().lower()
@@ -266,6 +269,11 @@ class Game:
             self.say(f"{name} added to your inventory. Equip it from Inventory.")
 
     def keeper_dialogue(self):
+        schedule = npc_schedule("keeper", self.player.world_tick)
+        if not schedule["available"]:
+            self.say("KEEPER: " + schedule["away"])
+            return
+        self.say(schedule["greeting"])
         if self.player.relic_found:
             print("\nKEEPER: The Ashen Relic! You have returned a piece of our lost history.")
             input("Press Enter...")
@@ -284,12 +292,22 @@ class Game:
             self.say("KEEPER: The relic lies beneath the old stones, east of here.")
 
     def ranger(self):
-        self.say("RANGER: The fen gate is behind you. Nothing living should wander too deep.")
-        print("\nRANGER: The drowned sentinels guard the old causeway. Keep your blade ready.")
+        schedule = npc_schedule("ranger", self.player.world_tick)
+        if not schedule["available"]:
+            self.say("RANGER: " + schedule["away"])
+            return
+        self.say(schedule["greeting"])
+        print("\nRANGER — " + schedule["activity"].upper())
+        print("The drowned sentinels guard the old causeway. Keep your blade ready.")
         input("Press Enter...")
 
     def herbalist(self):
         p = self.player
+        schedule = npc_schedule("herbalist", p.world_tick)
+        if not schedule["available"]:
+            self.say("HERBALIST: " + schedule["away"])
+            return
+        self.say(schedule["greeting"])
         if p.herbs_quest_done:
             self.say("HERBALIST: The fen is quieter now. You have my thanks.")
         elif not p.herbs_quest_taken:
