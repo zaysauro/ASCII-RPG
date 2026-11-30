@@ -416,9 +416,9 @@ class Game:
             middle = rooms[1:-1]
             p.sepulchre_room_index = max(0, min(len(middle), p.sepulchre_room_index))
             self.say(f"DEPTH {depth}/3 — {rooms[0]['name']}")
-            print("\\n" + render_sepulchre_map(rooms))
+            print("\n" + render_sepulchre_map(rooms))
             print("E Entrance  ! Battle  $ Cache  ^ Trap  ? Lore  > Stairs  W Warden")
-            input("\\nPress Enter to descend...")
+            input("\nPress Enter to descend...")
 
             while p.sepulchre_room_index < len(middle):
                 index = p.sepulchre_room_index
