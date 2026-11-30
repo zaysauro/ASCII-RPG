@@ -4,6 +4,7 @@ RELICS = {
     "emberheart": {"name": "Emberheart", "description": "+6 maximum HP", "attack": 0, "defense": 0, "max_hp": 6, "max_mp": 0},
     "fenwhisper": {"name": "Fenwhisper", "description": "+3 maximum MP and +1 defense", "attack": 0, "defense": 1, "max_hp": 0, "max_mp": 3},
     "warden_sigil": {"name": "Warden's Sigil", "description": "+2 attack and +2 defense", "attack": 2, "defense": 2, "max_hp": 0, "max_mp": 0},
+    "mireglass_crown": {"name": "Mireglass Crown", "description": "+1 attack, +1 defense and +2 maximum MP", "attack": 1, "defense": 1, "max_hp": 0, "max_mp": 2},
 }
 
 def _apply(player, relic_id, direction):
