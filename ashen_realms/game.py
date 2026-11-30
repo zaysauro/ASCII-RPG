@@ -284,10 +284,10 @@ class Game:
             self.say(f"{name} added to your inventory{suffix}. Equip it from Inventory.")
 
     def factions(self):
-        print("\\nFACTIONS OF THE ASHEN FRONTIER")
+        print("\nFACTIONS OF THE ASHEN FRONTIER")
         for key, faction in FACTIONS.items():
             value = reputation_value(self.player, key)
-            print("\\n" + faction["name"] + " — " + standing_for(value).upper())
+            print("\n" + faction["name"] + " — " + standing_for(value).upper())
             print(f"Reputation: {value:+d} / 100")
             print(faction["description"])
             if key == "cinderwatch" and value > 0:
@@ -296,7 +296,7 @@ class Game:
                 print("Standing reward: trusted allies will offer better assistance in future updates.")
             elif value <= -25:
                 print("Warning: this faction considers you a threat.")
-        input("\\nPress Enter to return...")
+        input("\nPress Enter to return...")
 
     def keeper_dialogue(self):
         schedule = npc_schedule("keeper", self.player.world_tick)
