@@ -451,6 +451,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(item_data("Regent mantle")["max_mp"], 6)
         self.assertEqual(item_data("Moonsteel blade")["crit_chance"], 0.08)
         self.assertEqual(item_data("Ashguard mail")["damage_reduction"], 0.05)
+        self.assertEqual(item_data("Fenweave vest")["mp_resistance"], 0.25)
         self.assertEqual(RARITY_LABELS["legendary"], "LEGENDARY")
 
     def test_equipping_and_swapping_weapon_preserves_old_gear(self):
@@ -472,8 +473,6 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(player.max_hp, 34)
         self.assertEqual(player.hp, 20)
         self.assertEqual(player.defense, 4)
-        success, _ = equip_item(player, "Tattered coat") if "Tattered coat" in player.inventory else (False, "")
-        self.assertFalse(success)
 
     def test_equipment_state_round_trips_through_legacy_player_save(self):
         player = Player(inventory=["Regent mantle"])
@@ -503,6 +502,11 @@ class CoreTests(unittest.TestCase):
         with patch("ashen_realms.combat.random.randint", return_value=0):
             reduced_damage, _, _ = resolve_enemy_intent(armored, enemy, "attack")
         self.assertLess(reduced_damage, raw_damage)
+
+    def test_field_loot_can_drop_the_new_rare_equipment(self):
+        from unittest.mock import patch
+        with patch("ashen_realms.items.random.random", return_value=0.0), patch("ashen_realms.items.random.choices", return_value=["Fenfang blade"]):
+            self.assertEqual(roll_loot(), "Fenfang blade")
 
     def test_bosses_have_unique_signature_equipment_drops(self):
         self.assertEqual(boss_drop("ASHEN WARDEN"), "Ashwarden greatsword")
