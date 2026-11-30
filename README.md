@@ -46,9 +46,10 @@ python3 main.py
 ## Features in v0.9.0 (in progress)
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
-- Completing The Ashen Relic grants Cinderwatch reputation; completing A Quieter Fen grants Blackfen Kin reputation
+- Three repeatable-style faction paths are represented by distinct contracts: The Ashen Relic, The Old Patrol and A Quieter Fen
+- Completing The Ashen Relic grants Cinderwatch reputation; The Old Patrol grants Ashenwood Wardens reputation; A Quieter Fen grants Blackfen Kin reputation
 - Positive Cinderwatch standing unlocks up to 15% market discounts
-- Reputation is persisted in saves; older saves migrate with neutral standings
+- Reputation and Ashenwood patrol progress are persisted in saves; older saves migrate with neutral standings
 - Faction status screen (`F`) displays standing, reputation and current benefits
 - Deterministic daily schedules for the Cinderwatch keeper, Ashenwood ranger and Blackfen herbalist
 - Daily regional rumors in Cinderwatch, selected from the world seed and in-game day
