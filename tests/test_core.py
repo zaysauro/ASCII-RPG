@@ -4,7 +4,7 @@ from ashen_realms.world import build_world, can_walk, draw_world, reveal_area
 from ashen_realms.combat import player_damage, enemy_damage
 from ashen_realms.items import item_data, roll_loot
 from ashen_realms.dungeons import CATACOMB_ROOMS, ASHEN_WARDEN, generate_sepulchre, render_sepulchre_map
-from ashen_realms.blackfen_dungeon import generate_reliquary, reliquary_enemy
+from ashen_realms.blackfen_dungeon import generate_reliquary, render_reliquary_map, reliquary_enemy
 from ashen_realms.progression import CLASSES, SKILLS, skill_damage
 from ashen_realms.combat import enemy_turn
 from ashen_realms.crafting import RECIPES, RESOURCE_TILES, craft, harvest
@@ -377,6 +377,9 @@ class CoreTests(unittest.TestCase):
         kinds = [room["kind"] for room in first]
         self.assertEqual(kinds, ["entrance", "battle", "key", "secret", "trap", "miniboss", "locked", "boss"])
         self.assertLess(kinds.index("key"), kinds.index("locked"))
+        route_map = render_reliquary_map(first)
+        for glyph in ("E", "K", "?", "M", "L", "C"):
+            self.assertIn(glyph, route_map)
 
     def test_reliquary_enemies_are_fresh_and_scaled(self):
         first = reliquary_enemy("miniboss")
