@@ -38,6 +38,8 @@ class Player:
     ashwood_kills: int = 0
     wardens_quest_taken: bool = False
     wardens_quest_done: bool = False
+    sepulchre_depth: int = 1
+    sepulchre_room_index: int = 0
 
     def to_dict(self):
         return asdict(self)
@@ -56,6 +58,7 @@ class Player:
             "gathered_nodes": [], "world_tick": 0, "world_events_seen": [],
             "faction_reputation": {"cinderwatch": 0, "ashwardens": 0, "fenfolk": 0},
             "ashwood_kills": 0, "wardens_quest_taken": False, "wardens_quest_done": False,
+            "sepulchre_depth": 1, "sepulchre_room_index": 0,
         }
         for key, value in defaults.items():
             values.setdefault(key, value)
@@ -85,6 +88,11 @@ class Player:
             values["ashwood_kills"] = max(0, int(values.get("ashwood_kills", 0)))
         except (TypeError, ValueError):
             values["ashwood_kills"] = 0
+        for key, default, minimum, maximum in (("sepulchre_depth", 1, 1, 3), ("sepulchre_room_index", 0, 0, 5)):
+            try:
+                values[key] = max(minimum, min(maximum, int(values.get(key, default))))
+            except (TypeError, ValueError):
+                values[key] = default
         try:
             values["world_tick"] = max(0, int(values.get("world_tick", 0)))
         except (TypeError, ValueError):
