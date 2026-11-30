@@ -43,15 +43,19 @@ python3 main.py
 
 ![The Sunken Sepulchre](docs/screenshots/sunken-sepulchre.svg)
 
+## Features in v0.10.0 (in progress)
+- Separate Blackfen Reliquary dungeon reached from the D landmark in the Blackfen
+- Seeded ASCII chamber map with a Thorn Key, optional secret cache, environmental trap, miniboss, locked gate and final guardian
+- Room checkpoints, key ownership, secret discovery and dungeon completion persist across save/load
+- Defeating the Fen-Crowned Regent awards the unique Mireglass Crown relic (+1 attack, +1 defense, +2 maximum MP)
+- Dedicated tests cover deterministic generation, room ordering, enemy profiles, map rendering, save migration and relic equipment
+
 ## Features in v0.9.0 (in progress)
 - Three-depth Sunken Sepulchre expedition with seven chambers per floor, seeded layouts, battle rooms, caches, traps and lore
 - Each depth has a deterministic layout derived from the world seed; the Ashen Warden guards the third depth
 - Progress is automatically saved after resolved rooms, allowing an expedition to resume after defeat or quitting between rooms
 - Treasure rewards and trap damage scale with dungeon depth; the final Warden gains health, attack and rewards
 - Caches award gold and occasional potions; traps deal bounded damage and cannot reduce the player below 1 HP
-- Four unique relics include the three Sunken Sepulchre discoveries and the Mireglass Crown reward
-- The Blackfen Reliquary is a separate seeded expedition with a guaranteed Thorn Key, hidden cache, trap, miniboss and locked final chamber
-- Reliquary progress, key state, hidden-cache discovery and completion persist through save/load
 - Relic ownership and equipped state persist in saves, and swapping relics removes the previous bonus cleanly
 - Three factions: Cinderwatch Compact, Ashenwood Wardens and Blackfen Kin
 - Reputation ranges from -100 to +100, with six standing tiers from Hunted to Exalted
@@ -165,4 +169,4 @@ python3 -m unittest discover -s tests -v
 - [x] 0.7: regional environment, weather and persistent wilderness events
 - [x] 0.8: wilderness camping, ASCII title screen and traveling merchant prototype
 - [x] 0.9 foundation: daily NPC schedules and time-aware dialogue
-- [ ] 0.9 expansion: factions, reputation and procedural dungeons
+- [x] 0.9 expansion: factions, reputation and the Sunken Sepulchre\n- [ ] 0.10: Blackfen Reliquary, secret chambers, keyed gates and unique relic reward
